@@ -1,0 +1,248 @@
+---
+name: "NutriHub"
+description: "Painel tabular offline-first de nutrição brasileira e progressão em 9 Ranks com comunicação não-punitiva."
+world: "signals-instruments-split-flap-concourse"
+colors:
+  concourse-amber: "#F59E0B"
+  concourse-amber-light: "#92400E"
+  on-amber-ink: "#14171A"
+  balanced-emerald: "#10B981"
+  balanced-emerald-light: "#065F46"
+  hydration-cyan: "#38BDF8"
+  hydration-cyan-light: "#075985"
+  streak-violet: "#A78BFA"
+  streak-violet-light: "#5B21B6"
+  concourse-slate: "#14171A"
+  panel-graphite: "#1C2026"
+  recessed-flap: "#101215"
+  flap-top-dark: "#191D23"
+  flap-bottom-dark: "#0E1115"
+  elevated-slate: "#242A32"
+  steel-rule: "#2E3640"
+  steel-rule-strong: "#424D5B"
+  chalk-ink: "#F5F4EF"
+  slate-muted: "#9AA4B2"
+  daylight-aluminium: "#ECEBE6"
+  light-panel: "#F7F6F2"
+  light-recessed: "#E2E0D8"
+  flap-top-light: "#ECEAE2"
+  flap-bottom-light: "#DDDAD0"
+  light-rule: "#CFCBC0"
+  light-rule-strong: "#9E998C"
+  light-ink: "#15181C"
+  light-muted: "#4B535E"
+  destructive-red: "#DC2626"
+typography:
+  display:
+    fontFamily: "BarlowCondensed, Barlow, sans-serif"
+    fontSize: "24px"
+    fontWeight: 700
+    lineHeight: 1
+    letterSpacing: "0.4px"
+    fontFeature: "tnum"
+  headline:
+    fontFamily: "BarlowCondensed, Barlow, sans-serif"
+    fontSize: "22px"
+    fontWeight: 700
+    lineHeight: 1.2
+    letterSpacing: "0.4px"
+    fontFeature: "tnum"
+  title:
+    fontFamily: "BarlowCondensed, Barlow, sans-serif"
+    fontSize: "17px"
+    fontWeight: 700
+    lineHeight: 1.25
+    letterSpacing: "0.9px"
+    fontFeature: "tnum"
+  body:
+    fontFamily: "Barlow, sans-serif"
+    fontSize: "14px"
+    fontWeight: 400
+    lineHeight: 1.45
+    letterSpacing: "0em"
+  label:
+    fontFamily: "Barlow, sans-serif"
+    fontSize: "12px"
+    fontWeight: 600
+    lineHeight: 1.3
+    letterSpacing: "0.02em"
+    fontFeature: "tnum"
+rounded:
+  lamp: "2px"
+  badge: "6px"
+  control: "8px"
+  panel: "10px"
+spacing:
+  xs: "6px"
+  sm: "10px"
+  md: "14px"
+  lg: "16px"
+  xl: "20px"
+components:
+  button-primary:
+    backgroundColor: "{colors.concourse-amber}"
+    textColor: "{colors.on-amber-ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.control}"
+    height: "48px"
+    padding: "12px 16px"
+  button-secondary:
+    backgroundColor: "{colors.panel-graphite}"
+    textColor: "{colors.concourse-amber}"
+    typography: "{typography.body}"
+    rounded: "{rounded.control}"
+    height: "48px"
+    padding: "12px 16px"
+  input-field:
+    backgroundColor: "{colors.recessed-flap}"
+    textColor: "{colors.chalk-ink}"
+    typography: "{typography.body}"
+    rounded: "{rounded.control}"
+    padding: "14px 14px"
+  concourse-panel:
+    backgroundColor: "{colors.panel-graphite}"
+    textColor: "{colors.chalk-ink}"
+    rounded: "{rounded.panel}"
+    padding: "16px"
+  split-flap-cell:
+    backgroundColor: "{colors.recessed-flap}"
+    textColor: "{colors.chalk-ink}"
+    typography: "{typography.display}"
+    rounded: "{rounded.badge}"
+    padding: "6px 10px"
+  rank-plate:
+    backgroundColor: "{colors.recessed-flap}"
+    textColor: "{colors.chalk-ink}"
+    typography: "{typography.title}"
+    rounded: "{rounded.badge}"
+    padding: "6px 10px"
+---
+
+# Design System: NutriHub
+
+## Overview
+
+**Creative North Star: "The Concourse Nutrition Board"**
+
+NutriHub treats everyday Brazilian nutrition logging and 9-Rank progression with the legibility of a station departure board: high-contrast matte surfaces, hairline steel dividers, and tabular split-flap numeric cells designed to be read at arm's length in a dim gym or a bright kitchen counter.
+
+The dark **Concourse Slate** theme ships as the primary experience, paired with a first-class **Daylight Aluminium** light theme accessible from any top bar or navigation rail. Both appearances avoid soft drop-shadow cards, decorative gradients, and guilt-inducing red alerts on calories or offline queues.
+
+**Key Characteristics:**
+- Ruled `1px` matte panels (`ConcoursePanel`) with zero drop shadows and tight `6px`–`10px` structural radii.
+- Hinged `SplitFlapCell` counters in condensed tabular numerals (`BarlowCondensed`) paired with `Barlow` UI copy.
+- Strictly non-punitive signal lamps (`SignalLamp`) using emerald for balanced/online states and concourse amber for active prompts or pending sync items.
+- Adaptive navigation switching seamlessly between a compact bottom `NavigationBar` (`< 720px`) and an extended left `NavigationRail` (`>= 720px`).
+
+## Colors
+
+A disciplined neutral-first palette anchored by matte graphite and warm daylight aluminium, with saturated emerald, amber, and cyan reserved strictly for primary actions and real state lamps.
+
+### Primary
+- **Concourse Amber** (`concourse-amber`, `#F59E0B` dark / `concourse-amber-light`, `#92400E` light): Primary filled action buttons, active navigation highlights, focused input borders, and gentle adjustment or pending-queue lamps.
+- **On-Amber Charcoal Ink** (`on-amber-ink`, `#14171A`): High-contrast dark ink over `concourse-amber` buttons in dark mode; pure white serves the same role over `concourse-amber-light` in light mode.
+
+### Secondary
+- **Balanced Emerald** (`balanced-emerald`, `#10B981` dark / `balanced-emerald-light`, `#065F46` light): Online connectivity lamps, on-pace macro status pills, local SQLite latency confirmation, and positive LGPD consent state indicators.
+
+### Tertiary
+- **Hydration Cyan** (`hydration-cyan`, `#38BDF8` dark / `hydration-cyan-light`, `#075985` light): Secondary macro/hydration tracking indicators and clinical notice lamps.
+- **Streak Violet** (`streak-violet`, `#A78BFA` dark / `streak-violet-light`, `#5B21B6` light): Reserved for high-tier progression highlights (`Campeão` tier and streak indicators).
+- **Destructive Red** (`destructive-red`, `#DC2626`): Strictly reserved for irreversible account and local-data deletion (`delete_account_button` and confirmation dialog) plus form validation errors.
+
+### Neutral
+- **Concourse Slate & Daylight Aluminium Grounds** (`concourse-slate` `#14171A` dark / `daylight-aluminium` `#ECEBE6` light): Scaffold backgrounds across all routes.
+- **Panel Surfaces** (`panel-graphite` `#1C2026` dark / `light-panel` `#F7F6F2` light): Primary ruled panel backgrounds (`ConcoursePanel`).
+- **Recessed Flap Cells** (`recessed-flap` `#101215` dark / `light-recessed` `#E2E0D8` light): Recessed cavities for `SplitFlapCell`, `RankBadge`, inputs, and key-value status rows.
+- **Hairline Steel Rules** (`steel-rule` `#2E3640` / `steel-rule-strong` `#424D5B` dark; `light-rule` `#CFCBC0` / `light-rule-strong` `#9E998C` light): `1px` borders and horizontal/vertical dividers separating sections and rows.
+- **Primary & Secondary Ink** (`chalk-ink` `#F5F4EF` & `slate-muted` `#9AA4B2` dark; `light-ink` `#15181C` & `light-muted` `#4B535E` light).
+
+### Named Rules
+**The Non-Punitive Signal Rule.** Never apply red (`#DC2626`) to calorie totals, macro deficits/surpluses, or offline sync queues. Balanced states use emerald; pending or adjustment states use amber; destructive red appears only on irreversible account deletion.
+
+**The Single-Line Lamp Rule.** Saturated accent hues live inside `8px`/`6px` `SignalLamp` squares, primary `FilledButton` CTAs, and active tab indicators—never across idle background cards.
+
+## Typography
+
+**Display Font:** `BarlowCondensed` (bundled static weights `600`, `700`)
+**Body Font:** `Barlow` (bundled static weights `400`, `500`, `600`, `700`)
+**Label/Tabular Font:** `BarlowCondensed` with `FontFeature.tabularFigures()`
+
+**Character:** Condensed industrial numerals give calorie counts, macro targets, sync counts, and rank intervals unmistakable scannability without stealing horizontal width on `390px` screens, while clean `Barlow` handles forms, consent terms, and Brazilian meal notes effortlessly.
+
+### Hierarchy
+- **Display** (`700`, `22px–24px`, `lineHeight: 1.0`, `tnum`): Split-flap cell numbers (`840 KCAL`, `360 / 1000`) and auth brand heading.
+- **Headline** (`700`, `22px`, `lineHeight: 1.2`): AppBar screen titles (`Olá, ...`, `Sistema de 9 Ranks`, `Privacidade & LGPD`) and modal headers.
+- **Title** (`700`, `17px`, `letterSpacing: 0.9px`, uppercase): Section panel headers inside `ConcourseSectionHeader` (`QUADRO DO DIA`, `REGISTRO RÁPIDO`).
+- **Body** (`400–600`, `14px`, `lineHeight: 1.45`): Meal titles, LGPD policy bullets, form field values, and helper copy.
+- **Label** (`600`, `11px–13px`, `tnum`): Column headers (`INDICADOR`, `REGISTRO`, `REFERÊNCIA`), timestamps, latency telemetry, and status pills.
+
+### Named Rules
+**The Tabular Figures Rule.** All numeric metrics, timestamps, FTS5 latencies, and rank boundaries enforce `FontFeature.tabularFigures()` so updating a meal never causes horizontal layout jitter.
+
+## Layout
+
+NutriHub uses an adaptive structural shell (`AppShellScreen`):
+- **Compact (`< 720px`):** Full-width body with a `68px` bottom `NavigationBar` separated by a `1px` top hairline rule (`Hoje`, `9 Ranks`, `Privacidade`), `16px` outer screen padding, and `14px` vertical spacing between panels.
+- **Expanded (`>= 720px`):** Persistent left `NavigationRail` (`80px` compact, `216px` extended at `>= 1040px`) on `railSurface` separated by a `1px` `VerticalDivider`. `/home` switches to an asymmetric two-column workspace at `>= 900px` (`flex: 6` for `SplitFlapMetricBoard` + `Registro rápido` on the left; `flex: 5` for FTS5 search, `Constância & Saldo de Referência`, and collapsed technical diagnostics on the right), capped at `1180px` max width.
+- **Auth & Focused Flows:** `/auth` scales from a centered single column (`<= 480px`) to a balanced two-column arrival layout (`>= 840px`, max `940px`).
+
+## Elevation & Depth
+
+Zero drop shadows (`elevation: 0` across `CardThemeData`, `AppBarTheme`, and `NavigationBarThemeData`). Depth is strictly recessed and tonal:
+- Level 0: Scaffold ground (`#14171A` / `#ECEBE6`).
+- Level +1: Ruled `ConcoursePanel` (`#1C2026` / `#F7F6F2`) enclosed by a crisp `1px` `ruleColor` border.
+- Level -1 (Recessed): Cavity containers (`#101215` / `#E2E0D8`) bordered by `strongRuleColor` with an optional `1px` horizontal center hinge line (`hingeLine`) for `SplitFlapCell`.
+
+### Named Rules
+**The Zero-Shadow Rule.** Never add `BoxShadow` or blurred glow halos to panels or badges; convey hierarchy strictly via recessed cavity contrast and `1px` hairline rules.
+
+## Shapes
+
+Technical, tightly controlled radii across the whole system:
+- `2px`: Square `SignalLamp` indicators and hairline progress bars (`LinearProgressIndicator`).
+- `6px`: `SplitFlapCell`, `RankBadge`, status metric pills, and timestamp chips.
+- `8px`: Buttons (`FilledButton`, `OutlinedButton`), inputs, `SegmentedButton`, and theme toggle buttons.
+- `10px`: Major `ConcoursePanel` containers.
+
+## Components
+
+Every component inherits `ConcourseThemeTokens` via `ThemeExtension` and exposes clear default, disabled, active, and reduced-motion states.
+
+### Buttons
+- **Shape:** `8px` radius, `48dp` minimum height (`minimumSize: Size(0, 48)`).
+- **Primary (`FilledButton`):** Solid `concourse-amber` (`#F59E0B` dark / `#92400E` light) with `on-amber-ink` (`#14171A`) or white text, `700` weight. Disabled state falls back to standard Material muted container (`consent_accept_button` before checkboxes are checked).
+- **Secondary (`OutlinedButton`):** Transparent background, `1px` `strongRuleColor` border, `600` weight text.
+- **Segmented Controls:** `recessedCell` unselected fill, `primaryContainer` selected highlight with `1px` border.
+
+### Cards / Containers
+- **Corner Style:** `10px` radius (`ConcoursePanel`).
+- **Material & Border:** Wraps content in `Material` (`clipBehavior: Clip.antiAlias`) with `1px` `ruleColor` `RoundedRectangleBorder` so inner `CheckboxListTile`, `SwitchListTile`, and `ExpansionTile` ripples render cleanly.
+- **Internal Padding:** `16px` (`14px` on compact `SyncStatusBanner`).
+
+### Inputs / Fields
+- **Style:** `recessedCell` fill (`#101215` / `#E2E0D8`), `1px` `ruleColor` enabled border, `8px` radius, `14px` padding.
+- **Focus:** `1.5px` `colorScheme.primary` amber border (`#F59E0B` / `#92400E`).
+
+### Navigation
+- **Mobile (`< 720px`):** 3-destination `NavigationBar` (`Hoje`, `9 Ranks`, `Privacidade`) with `primaryContainer` indicator pill and crisp `1px` top border.
+- **Tablet / Web (`>= 720px`):** Left `NavigationRail` on `railSurface` with NutriHub emblem + `OFFLINE-FIRST` lamp and bottom theme switcher.
+
+### Split-Flap Metric Board (`SplitFlapMetricBoard` & `SplitFlapCell`)
+- **Behavior:** Displays fixed tabular columns (`INDICADOR`, `REGISTRO`, `REFERÊNCIA`). Each `SplitFlapCell` renders a two-half tonal split (`#191D23` over `#0E1115` in dark mode; `#ECEAE2` over `#DDDAD0` in light mode) separated by a `1.5px` horizontal center hinge line (`#060708` / `#8C877A`) and side hinge notches, animating numeric transitions over `180ms` (`Curves.easeOutCubic` + shallow X-axis tilt) and falling back cleanly when reduced motion is active.
+- **Dual-Track Macro Progress:** Tracks calories, protein, carbs, and dual-bar fat + fiber progress side-by-side without red punitive alerts.
+
+### Rank Plate Badge (`RankBadge`)
+- **Style:** `recessedCell` plate (`6px` radius) framed by a full `1px` border tinted by the active `RankTier` (`Madeira` through `Olímpico` using non-destructive emerald laurel `#15803D` + Olympic gold `#FDE047` at the top tier), a leading square tier icon block (`tier.primaryColor`), uppercase `BarlowCondensed` label, and tabular `1–1000` score chip visible across both compact mobile and expanded viewports.
+
+## Do's and Don'ts
+
+### Do:
+- **Do** use `ConcourseThemeTokens.of(context)` and `Theme.of(context).colorScheme` so every screen adapts seamlessly between Concourse Slate (Dark) and Daylight Aluminium (Light).
+- **Do** preserve `FontFeature.tabularFigures()` and concise single-line labels inside `SplitFlapMetricBoard` and `RanksShowcaseScreen` rows so `390px` viewports stay truncation-free.
+- **Do** wrap `ListTile` / `CheckboxListTile` / `ExpansionTile` children directly inside `Material`-backed `ConcoursePanel` surfaces.
+
+### Don't:
+- **Don't** place eyebrows or kickers above screen headings (`craft-floor` refusal) or use `01/02/03` numbering on non-sequential dashboard cards.
+- **Don't** paint a one-sided vertical stripe down a rounded box or badge; use a full `1px` border and a leading square emblem instead.
+- **Don't** use red (`#DC2626`) for calories, macro imbalances, or offline queue badges—reserve it strictly for irreversible account deletion and form validation errors.

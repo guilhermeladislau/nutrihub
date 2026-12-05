@@ -1,0 +1,25 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  language:
+    strict-casts: true
+    strict-inference: true
+    strict-raw-types: true
+  exclude:
+    - build/**
+    - android/**
+    - ios/**
+    - linux/**
+    - '**/*.g.dart'
+    - '**/*.freezed.dart'
+    - web/**
+
+linter:
+  rules:
+    prefer_single_quotes: true
+    always_use_package_imports: true
+    unawaited_futures: true
+    prefer_final_locals: true
+    directives_ordering: true
+    sort_constructors_first: true
+    avoid_unnecessary_containers: true

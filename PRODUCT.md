@@ -1,0 +1,54 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+adaptive
+
+## Users
+
+Brasileiros acompanhando alimentação diária, composição corporal e evolução física na rotina real — na cozinha pesando ou servindo refeições com uma mão e na academia entre séries — começando por uso pessoal diário (*dogfooding*).
+
+## Product Purpose
+
+Diário nutricional offline-first e futuro companheiro de treinos estilo Liftoff que elimina o atrito de registro (`0ms` local) e sustenta constância nutricional e física de longo prazo sem culpa alimentar.
+
+## Positioning
+
+Ecossistema brasileiro offline-first (SQLite + busca FTS5 sem acentos + alimentos brasileiros TBCA/TACO e medidas caseiras reais como *colher de arroz, concha, pão de queijo, açaí*) integrado a uma escada unificada de 9 Ranks (`1–1000`, `Madeira → Olímpico`) agnóstica ao domínio (nutrição e futuro treino de força) com feedback estritamente não-punitivo.
+
+## Operating Context
+
+Uso rápido várias vezes ao dia em pé no balcão da cozinha (luz natural/fria) e na academia ou à noite (luz intensa ou ambiente escuro), muitas vezes offline ou com pressa. Exige leitura imediata à distância de um braço, hierarquia numérica tabular clara e alvos de toque confortáveis para uma mão em Android, iOS e visualização Web.
+
+## Capabilities and Constraints
+
+- Aplicativo Flutter (`Dart ^3.14`, `material_ui`, `flutter_riverpod`, `go_router`, `drift` SQLite + FTS5 + fila `sync_outbox` com `UUIDv7`, `supabase_flutter`), com suporte a Android, iOS, Linux e Flutter Web (via Drift WASM para inspeção e testes com Playwright).
+- Escopo funcional atual (Módulo 0 evoluído para visão real de produto):
+  - `/auth`: criação/login de conta offline-first no SQLite + preenchimento rápido pessoal.
+  - `/consent`: consentimento explícito LGPD para dados de saúde, aviso clínico e IA efêmera.
+  - `/home`: painel diário do NutriHub (visão real de produto de nutrição/constância/registro rápido e busca FTS5 brasileira, mantendo o diagnóstico técnico offline/sync/eventos acessível sem dominar a tela como tela de debug).
+  - `/ranks`: escada progressiva unificada dos 9 Tiers (`1–1000`, subdivisões `I • II • III`).
+  - `/privacy`: central LGPD (sessão, consentimentos, exportação real JSON/CSV, logout mantendo dados locais e exclusão irreversível da conta).
+- As `Key(...)` de widgets usadas pela suíte de testes (`auth_*`, `consent_*`, `insert_sample_button`, `fts_search_field`, `entry_*`, `simulated_airplane_switch`, `simulate_remote_switch`, `export_json_button`, `export_csv_button`, `sign_out_button`, `delete_account_button`) devem ser preservadas.
+
+## Brand Commitments
+
+- Nome e idioma: **NutriHub**, toda a interface em Português do Brasil (`pt-BR`).
+- **Comunicação não-punitiva:** nunca usar vermelho de erro nem linguagem punitiva/culpa para metas calóricas ou desvios alimentares; vermelho é reservado exclusivamente para ações destrutivas irreversíveis (ex.: apagar conta e dados).
+- **Escada unificada de 9 Ranks (`1–1000`):** Madeira (`1–99`), Bronze (`100–199`), Prata (`200–299`), Ouro (`300–449`), Platina (`450–599`), Diamante (`600–749`), Campeão (`750–849`), Titã (`850–949`) e Olímpico (`950–1000`), cada um com subdivisões `I`, `II` e `III`.
+
+## Evidence on Hand
+
+- Código funcional do Módulo 0 em `lib/` e suíte de testes em `test/`.
+- Roteiro técnico em `docs/PLANO_DESENVOLVIMENTO.md`.
+- Registros reais locais de alimentos brasileiros (`Pão de queijo e Açaí com banana`), latência real de gravação/busca SQLite FTS5 em milissegundos, fila `sync_outbox` e `DomainEventBus`.
+- Ausências que não devem ser inventadas: depoimentos, preços/planos comerciais ou captura de voz/IA ativa antes dos respectivos módulos (metas diárias exibidas na Home antes do Módulo 1 devem ser rotuladas de forma honesta como meta de referência/perfil local).
+
+## Product Principles
+
+1. **Resposta local instantânea:** toda interação grava e lê primeiro do banco local, sem depender de rede.
+2. **Constância sem culpa:** desvios diários são tratados como informação neutra de ajuste, nunca como falha.
+3. **Progressão unificada com dignidade:** a régua `1–1000` conecta nutrição diária e futura evolução de força numa linguagem sóbria e motivadora, sem estética de cassino.
+4. **Clareza brasileira no balcão e no treino:** vocabulário alimentar real do Brasil, leitura rápida e controle transparente de privacidade (LGPD).
