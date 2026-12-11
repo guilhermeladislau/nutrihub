@@ -14,6 +14,8 @@ import 'package:nutrihub/features/meal_diary/presentation/screens/diary_screen.d
 import 'package:nutrihub/features/profile_goals/presentation/controllers/profile_goals_controller.dart';
 import 'package:nutrihub/features/profile_goals/presentation/screens/goals_screen.dart';
 import 'package:nutrihub/features/profile_goals/presentation/screens/onboarding_screen.dart';
+import 'package:nutrihub/features/voice_logging/presentation/controllers/voice_log_controller.dart';
+import 'package:nutrihub/features/voice_logging/presentation/screens/voice_confirm_screen.dart';
 import 'package:nutrihub/shared/time/local_day.dart';
 
 class _RouterRefreshNotifier extends ChangeNotifier {
@@ -93,6 +95,13 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/foods',
         builder: (context, state) => const FoodSearchScreen(),
+      ),
+      GoRoute(
+        path: '/voice-confirm',
+        redirect: (context, state) =>
+            state.extra is VoiceReview ? null : '/diary',
+        builder: (context, state) =>
+            VoiceConfirmScreen(review: state.extra! as VoiceReview),
       ),
       GoRoute(
         path: '/log-food',

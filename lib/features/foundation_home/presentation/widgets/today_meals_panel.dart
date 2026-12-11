@@ -8,6 +8,7 @@ import 'package:nutrihub/core/theme/app_theme.dart';
 import 'package:nutrihub/features/meal_diary/domain/meal_models.dart';
 import 'package:nutrihub/features/meal_diary/presentation/controllers/diary_providers.dart';
 import 'package:nutrihub/features/meal_diary/presentation/screens/diary_screen.dart';
+import 'package:nutrihub/features/voice_logging/presentation/widgets/voice_capture_sheet.dart';
 import 'package:nutrihub/shared/formatting/number_format.dart';
 import 'package:nutrihub/shared/time/local_day.dart';
 import 'package:nutrihub/shared/widgets/concourse_panel.dart';
@@ -58,11 +59,27 @@ class TodayMealsPanel extends ConsumerWidget {
             Divider(height: 1, thickness: 1, color: tokens.ruleColor),
           ],
           const SizedBox(height: 12),
-          FilledButton.icon(
-            key: const Key('home_log_meal_button'),
-            onPressed: () => unawaited(openAddFood(context, day: today)),
-            icon: const Icon(Icons.add_rounded),
-            label: const Text('Registrar refeição'),
+          Row(
+            children: [
+              Expanded(
+                child: FilledButton.icon(
+                  key: const Key('home_log_meal_button'),
+                  onPressed: () => unawaited(openAddFood(context, day: today)),
+                  icon: const Icon(Icons.add_rounded),
+                  label: const Text('Registrar'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: OutlinedButton.icon(
+                  key: const Key('home_voice_button'),
+                  onPressed: () =>
+                      unawaited(startVoiceLogging(context, ref, day: today)),
+                  icon: const Icon(Icons.mic_none_rounded),
+                  label: const Text('Falar'),
+                ),
+              ),
+            ],
           ),
           if (entries.isEmpty) ...[
             const SizedBox(height: 8),

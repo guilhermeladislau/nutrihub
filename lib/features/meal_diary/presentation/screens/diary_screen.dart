@@ -11,6 +11,7 @@ import 'package:nutrihub/features/meal_diary/presentation/controllers/diary_prov
 import 'package:nutrihub/features/meal_diary/presentation/widgets/meal_entry_sheet.dart';
 import 'package:nutrihub/features/meal_diary/presentation/widgets/slot_settings_sheet.dart';
 import 'package:nutrihub/features/profile_goals/presentation/controllers/profile_goals_controller.dart';
+import 'package:nutrihub/features/voice_logging/presentation/widgets/voice_capture_sheet.dart';
 import 'package:nutrihub/shared/formatting/number_format.dart';
 import 'package:nutrihub/shared/time/local_day.dart';
 import 'package:nutrihub/shared/widgets/concourse_panel.dart';
@@ -109,6 +110,14 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen> {
                   ref.read(selectedDiaryDayProvider.notifier).today(),
               child: const Text('Hoje'),
             ),
+          IconButton(
+            key: const Key('diary_voice_button'),
+            tooltip: 'Registrar por voz',
+            onPressed: () => unawaited(
+              startVoiceLogging(context, ref, day: selected),
+            ),
+            icon: const Icon(Icons.mic_none_rounded),
+          ),
           PopupMenuButton<String>(
             key: const Key('diary_menu_button'),
             tooltip: 'Mais opções',
@@ -599,8 +608,11 @@ class _EntryRow extends StatelessWidget {
                       ],
                       Flexible(
                         child: Text(
-                          '${item.quantityLabel} · '
-                          '${formatDecimalPtBr(item.grams, fractionDigits: 0)} g',
+                          // Em gramas/ml o peso ja e a propria quantidade.
+                          item.isGramPortion
+                              ? item.quantityLabel
+                              : '${item.quantityLabel} · '
+                                    '${formatDecimalPtBr(item.grams, fractionDigits: 0)} g',
                           style: textTheme.bodySmall?.copyWith(
                             color: colorScheme.onSurfaceVariant,
                           ),
