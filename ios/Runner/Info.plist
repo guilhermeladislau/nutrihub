@@ -5,7 +5,9 @@
 	<key>NSMicrophoneUsageDescription</key>
 	<string>O NutriHub usa o microfone só enquanto você segura o botão para falar a refeição. O áudio não é guardado.</string>
 	<key>NSCameraUsageDescription</key>
-	<string>O NutriHub usa a câmera só para ler o código de barras dos alimentos que você registra.</string>
+	<string>O NutriHub usa a câmera para ler o código de barras dos alimentos e, se você quiser, tirar suas fotos de progresso (que ficam só no aparelho).</string>
+	<key>NSPhotoLibraryUsageDescription</key>
+	<string>O NutriHub abre sua galeria só quando você escolhe uma foto de progresso para importar.</string>
 	<key>CADisableMinimumFrameDurationOnPhone</key>
 	<true/>
 	<key>CFBundleDevelopmentRegion</key>
