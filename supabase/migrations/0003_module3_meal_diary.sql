@@ -202,3 +202,28 @@ $$;
 
 REVOKE ALL ON FUNCTION public.delete_my_account_data() FROM PUBLIC;
 GRANT EXECUTE ON FUNCTION public.delete_my_account_data() TO authenticated;
+
+-- Cache compartilhado de produtos com codigo de barras (Open Food Facts).
+-- Qualquer usuario autenticado le; a primeira contribuicao vale (sem UPDATE),
+-- evitando que um cliente sobrescreva o produto de outro.
+CREATE TABLE IF NOT EXISTS public.food_products (
+  barcode TEXT PRIMARY KEY CHECK (barcode ~ '^[0-9]{8,14}$'),
+  food JSONB NOT NULL CHECK (jsonb_typeof(food) = 'object'),
+  source TEXT NOT NULL CHECK (source IN ('off')),
+  contributed_by UUID REFERENCES auth.users(id) ON DELETE SET NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE public.food_products ENABLE ROW LEVEL SECURITY;
+
+CREATE POLICY "food_products_select_authenticated"
+  ON public.food_products
+  FOR SELECT
+  TO authenticated
+  USING (TRUE);
+
+CREATE POLICY "food_products_insert_own_contribution"
+  ON public.food_products
+  FOR INSERT
+  TO authenticated
+  WITH CHECK (auth.uid() = contributed_by);

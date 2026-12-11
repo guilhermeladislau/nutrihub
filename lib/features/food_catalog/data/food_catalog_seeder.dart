@@ -3,8 +3,8 @@ import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:nutrihub/core/database/app_database.dart';
 import 'package:nutrihub/core/errors/app_exception.dart';
+import 'package:nutrihub/features/food_catalog/data/food_json_codec.dart';
 import 'package:nutrihub/features/food_catalog/data/food_row_mapper.dart';
-import 'package:nutrihub/features/food_catalog/domain/food.dart';
 
 /// Carrega os bytes do catalogo empacotado (injetavel em testes).
 typedef CatalogBytesLoader = Future<Uint8List> Function();
@@ -94,7 +94,7 @@ final class FoodCatalogSeeder {
     }
     final foods = (decoded['foods'] as List<dynamic>)
         .whereType<Map<String, dynamic>>()
-        .map(parseCatalogFood)
+        .map(FoodJsonCodec.fromCatalogJson)
         .toList();
 
     final now = (_clock?.call() ?? DateTime.now()).toUtc();
@@ -141,49 +141,6 @@ final class FoodCatalogSeeder {
       version: bundledVersion,
       importedFoods: foods.length,
       skipped: false,
-    );
-  }
-
-  /// Converte um item do JSON gerado por `tool/food_data`.
-  static Food parseCatalogFood(Map<String, dynamic> json) {
-    double number(String key) => (json[key] as num?)?.toDouble() ?? 0;
-    final micros = json['micronutrients'];
-    final portionsJson = json['portions'];
-    return Food(
-      id: json['id'] as String,
-      source: FoodSource.fromKey(json['source'] as String),
-      name: json['name'] as String,
-      displayName: json['display_name'] as String,
-      category: json['category'] as String,
-      per100g: NutrientAmounts(
-        kcal: number('kcal'),
-        proteinG: number('protein_g'),
-        carbsG: number('carbs_g'),
-        fatG: number('fat_g'),
-        fiberG: number('fiber_g'),
-        sodiumMg: (json['sodium_mg'] as num?)?.toDouble(),
-      ),
-      micronutrients: micros is Map<String, dynamic>
-          ? {
-              for (final entry in micros.entries)
-                if (entry.value is num)
-                  entry.key: (entry.value as num).toDouble(),
-            }
-          : const {},
-      keywords: json['keywords'] as String? ?? '',
-      isLiquid: json['is_liquid'] as bool? ?? false,
-      popularity: (json['popularity'] as num?)?.toInt() ?? 0,
-      portions: portionsJson is List<dynamic>
-          ? [
-              for (final p in portionsJson.whereType<Map<String, dynamic>>())
-                FoodPortion(
-                  unitKey: p['key'] as String,
-                  label: p['label'] as String,
-                  grams: (p['grams'] as num).toDouble(),
-                  isDefault: p['default'] as bool? ?? false,
-                ),
-            ]
-          : const [FoodPortion.gram],
     );
   }
 }

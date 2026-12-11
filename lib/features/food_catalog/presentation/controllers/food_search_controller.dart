@@ -103,6 +103,7 @@ class FoodSearchController extends Notifier<FoodSearchState> {
       }
       state = switch (result.origin) {
         BarcodeLookupOrigin.localCache ||
+        BarcodeLookupOrigin.sharedCache ||
         BarcodeLookupOrigin.openFoodFacts => state.copyWith(
           barcodeStatus: BarcodeLookupStatus.found,
           barcodeFood: result.food,
