@@ -121,6 +121,11 @@ class AppShellScreen extends StatelessWidget {
                           label: Text('Hoje'),
                         ),
                         NavigationRailDestination(
+                          icon: Icon(Icons.restaurant_menu_outlined),
+                          selectedIcon: Icon(Icons.restaurant_menu_rounded),
+                          label: Text('Diário'),
+                        ),
+                        NavigationRailDestination(
                           icon: Icon(Icons.flag_outlined),
                           selectedIcon: Icon(Icons.flag_rounded),
                           label: Text('Metas'),
@@ -164,6 +169,11 @@ class AppShellScreen extends StatelessWidget {
                   icon: Icon(Icons.grid_view_outlined),
                   selectedIcon: Icon(Icons.grid_view_rounded),
                   label: 'Hoje',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.restaurant_menu_outlined),
+                  selectedIcon: Icon(Icons.restaurant_menu_rounded),
+                  label: 'Diário',
                 ),
                 NavigationDestination(
                   icon: Icon(Icons.flag_outlined),

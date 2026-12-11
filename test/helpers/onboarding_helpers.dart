@@ -32,3 +32,27 @@ Future<void> completeOnboardingWithSuggestion(WidgetTester tester) async {
   await tester.tap(find.byKey(const Key('onboarding_save_button')));
   await tester.pumpAndSettle();
 }
+
+/// Cria conta offline e aceita o consentimento LGPD (Auth -> Consent).
+Future<void> signUpAndConsent(WidgetTester tester) async {
+  await tester.enterText(find.byKey(const Key('auth_name_field')), 'Gui');
+  await tester.enterText(
+    find.byKey(const Key('auth_email_field')),
+    'gui@nutrihub.dev',
+  );
+  await tester.enterText(
+    find.byKey(const Key('auth_password_field')),
+    'senha123',
+  );
+  await tester.ensureVisible(find.byKey(const Key('auth_submit_button')));
+  await tester.tap(find.byKey(const Key('auth_submit_button')));
+  await tester.pumpAndSettle();
+  for (final key in ['consent_health_checkbox', 'consent_clinical_checkbox']) {
+    await tester.ensureVisible(find.byKey(Key(key)));
+    await tester.tap(find.byKey(Key(key)));
+  }
+  await tester.pumpAndSettle();
+  await tester.ensureVisible(find.byKey(const Key('consent_accept_button')));
+  await tester.tap(find.byKey(const Key('consent_accept_button')));
+  await tester.pumpAndSettle();
+}

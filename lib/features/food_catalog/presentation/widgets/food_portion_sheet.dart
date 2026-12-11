@@ -11,6 +11,7 @@ Future<Serving?> showFoodPortionSheet(
   BuildContext context, {
   required Food food,
   String? confirmLabel,
+  Serving? initialServing,
 }) {
   return showModalBottomSheet<Serving>(
     context: context,
@@ -18,15 +19,25 @@ Future<Serving?> showFoodPortionSheet(
     useSafeArea: true,
     showDragHandle: true,
     builder: (context) =>
-        FoodPortionSheet(food: food, confirmLabel: confirmLabel),
+        FoodPortionSheet(
+          food: food,
+          confirmLabel: confirmLabel,
+          initialServing: initialServing,
+        ),
   );
 }
 
 class FoodPortionSheet extends StatefulWidget {
-  const FoodPortionSheet({required this.food, super.key, this.confirmLabel});
+  const FoodPortionSheet({
+    required this.food,
+    super.key,
+    this.confirmLabel,
+    this.initialServing,
+  });
 
   final Food food;
   final String? confirmLabel;
+  final Serving? initialServing;
 
   @override
   State<FoodPortionSheet> createState() => _FoodPortionSheetState();
@@ -39,11 +50,13 @@ class _FoodPortionSheetState extends State<FoodPortionSheet> {
   void initState() {
     super.initState();
     final portion = widget.food.suggestedPortion;
-    _serving = Serving(
-      food: widget.food,
-      portion: portion,
-      quantity: portion.isGram ? 100 : 1,
-    );
+    _serving =
+        widget.initialServing ??
+        Serving(
+          food: widget.food,
+          portion: portion,
+          quantity: portion.isGram ? 100 : 1,
+        );
   }
 
   @override

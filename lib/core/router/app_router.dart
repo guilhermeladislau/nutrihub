@@ -9,9 +9,12 @@ import 'package:nutrihub/features/food_catalog/presentation/screens/food_search_
 import 'package:nutrihub/features/foundation_home/presentation/screens/app_shell_screen.dart';
 import 'package:nutrihub/features/foundation_home/presentation/screens/foundation_home_screen.dart';
 import 'package:nutrihub/features/foundation_home/presentation/screens/ranks_showcase_screen.dart';
+import 'package:nutrihub/features/meal_diary/presentation/screens/add_food_screen.dart';
+import 'package:nutrihub/features/meal_diary/presentation/screens/diary_screen.dart';
 import 'package:nutrihub/features/profile_goals/presentation/controllers/profile_goals_controller.dart';
 import 'package:nutrihub/features/profile_goals/presentation/screens/goals_screen.dart';
 import 'package:nutrihub/features/profile_goals/presentation/screens/onboarding_screen.dart';
+import 'package:nutrihub/shared/time/local_day.dart';
 
 class _RouterRefreshNotifier extends ChangeNotifier {
   void refresh() => notifyListeners();
@@ -78,10 +81,7 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/loading',
         builder: (context, state) => const _SessionRestoreScreen(),
       ),
-      GoRoute(
-        path: '/auth',
-        builder: (context, state) => const AuthScreen(),
-      ),
+      GoRoute(path: '/auth', builder: (context, state) => const AuthScreen()),
       GoRoute(
         path: '/consent',
         builder: (context, state) => const ConsentScreen(),
@@ -94,6 +94,20 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/foods',
         builder: (context, state) => const FoodSearchScreen(),
       ),
+      GoRoute(
+        path: '/log-food',
+        builder: (context, state) {
+          final params = state.uri.queryParameters;
+          final date = params['date'];
+          return AddFoodScreen(
+            dayKey:
+                date != null && RegExp(r'^\d{4}-\d{2}-\d{2}$').hasMatch(date)
+                ? date
+                : LocalDay.key(DateTime.now()),
+            slotId: params['slot'],
+          );
+        },
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return AppShellScreen(navigationShell: navigationShell);
@@ -104,6 +118,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/home',
                 builder: (context, state) => const FoundationHomeScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/diary',
+                builder: (context, state) => const DiaryScreen(),
               ),
             ],
           ),
