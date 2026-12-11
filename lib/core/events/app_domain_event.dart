@@ -198,3 +198,32 @@ final class NutritionTargetsChangedEvent extends AppDomainEvent {
          },
        );
 }
+
+/// Itens registrados no diario (Modulo 3). Base do XP de constancia (M6).
+final class MealLoggedEvent extends AppDomainEvent {
+  MealLoggedEvent({
+    required super.id,
+    required super.userId,
+    required super.occurredAt,
+    required String localDate,
+    required String slotKey,
+    required int itemCount,
+    required double kcal,
+    required double proteinG,
+    required double fiberG,
+    required String source,
+  }) : super(
+         domain: DomainCategory.nutrition,
+         eventType: 'meal_logged',
+         aggregateId: '$localDate:$slotKey',
+         payload: {
+           'local_date': localDate,
+           'slot_key': slotKey,
+           'item_count': itemCount,
+           'kcal': kcal.round(),
+           'protein_g': proteinG.round(),
+           'fiber_g': fiberG.round(),
+           'source': source,
+         },
+       );
+}

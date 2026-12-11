@@ -5,6 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrihub/core/database/connection/database_connection.dart';
 import 'package:nutrihub/core/database/tables/food_catalog_tables.dart';
 import 'package:nutrihub/core/database/tables/foundation_tables.dart';
+import 'package:nutrihub/core/database/tables/meal_diary_tables.dart';
 import 'package:nutrihub/core/ids/id_generator.dart';
 
 part 'app_database.g.dart';
@@ -42,6 +43,10 @@ final class OutboxSummary {
     FoodPortions,
     FoodUsageStats,
     AppMetadataEntries,
+    MealSlots,
+    MealEntries,
+    FavoriteFoods,
+    FavoriteMeals,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -62,7 +67,7 @@ class AppDatabase extends _$AppDatabase {
   IdGenerator get idGenerator => _idGenerator;
 
   @override
-  int get schemaVersion => 3;
+  int get schemaVersion => 4;
 
   @override
   MigrationStrategy get migration {
@@ -72,6 +77,7 @@ class AppDatabase extends _$AppDatabase {
         await _createFtsAndIndexes();
         await _createModule1Indexes();
         await _createFoodCatalogFtsAndIndexes();
+        await _createMealDiaryIndexes();
       },
       onUpgrade: (Migrator m, int from, int to) async {
         if (from < 2) {
@@ -87,6 +93,14 @@ class AppDatabase extends _$AppDatabase {
           await m.createTable(foodUsageStats);
           await m.createTable(appMetadataEntries);
           await _createFoodCatalogFtsAndIndexes();
+        }
+        if (from < 4) {
+          // Modulo 3: diario alimentar, favoritos e combos.
+          await m.createTable(mealSlots);
+          await m.createTable(mealEntries);
+          await m.createTable(favoriteFoods);
+          await m.createTable(favoriteMeals);
+          await _createMealDiaryIndexes();
         }
       },
       beforeOpen: (OpeningDetails details) async {
@@ -205,6 +219,21 @@ class AppDatabase extends _$AppDatabase {
     await customStatement(
       'CREATE INDEX IF NOT EXISTS idx_food_usage_user '
       'ON food_usage (user_id, usage_count DESC);',
+    );
+  }
+
+  Future<void> _createMealDiaryIndexes() async {
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_meal_entries_user_date '
+      'ON meal_entries (user_id, local_date);',
+    );
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_meal_entries_user_slot_food '
+      'ON meal_entries (user_id, slot_id, food_id, logged_at);',
+    );
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_meal_slots_user '
+      'ON meal_slots (user_id, sort_order);',
     );
   }
 
@@ -456,6 +485,10 @@ class AppDatabase extends _$AppDatabase {
   /// Apaga integralmente todos os dados do usuario em transacao atomica (LGPD).
   Future<void> purgeAllUserData(String userId) {
     return transaction(() async {
+      await (delete(mealEntries)..where((t) => t.userId.equals(userId))).go();
+      await (delete(mealSlots)..where((t) => t.userId.equals(userId))).go();
+      await (delete(favoriteFoods)..where((t) => t.userId.equals(userId))).go();
+      await (delete(favoriteMeals)..where((t) => t.userId.equals(userId))).go();
       await (delete(foodUsageStats)..where((t) => t.userId.equals(userId))).go();
       await (delete(foods)..where((t) => t.userId.equals(userId))).go();
       await (delete(nutritionTargetsHistory)

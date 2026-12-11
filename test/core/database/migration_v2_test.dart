@@ -28,6 +28,7 @@ void main() {
       // 2. Rebaixa o arquivo para o formato exato da v1 (sem tabelas do M1
       // e do M2).
       final raw = sqlite3.open(file.path);
+      dropModule3Tables(raw);
       dropModule2Tables(raw);
       raw.execute('DROP TABLE nutrition_targets_history;');
       raw.execute('DROP TABLE user_profiles;');

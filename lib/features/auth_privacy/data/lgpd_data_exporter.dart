@@ -89,6 +89,29 @@ final class LgpdDataExporter {
           ..where((t) => t.userId.equals(userId))
           ..orderBy([(t) => OrderingTerm.desc(t.usageCount)]))
         .get();
+    final mealSlots = await (_db.select(_db.mealSlots)
+          ..where((t) => t.userId.equals(userId))
+          ..orderBy([(t) => OrderingTerm.asc(t.sortOrder)]))
+        .get();
+    final mealEntries = await (_db.select(_db.mealEntries)
+          ..where((t) => t.userId.equals(userId))
+          ..orderBy([
+            (t) => OrderingTerm.desc(t.localDate),
+            (t) => OrderingTerm.asc(t.loggedAt),
+          ]))
+        .get();
+    final favoriteFoods = await (_db.select(_db.favoriteFoods)
+          ..where((t) => t.userId.equals(userId)))
+        .get();
+    final favoriteMeals = await (_db.select(_db.favoriteMeals)
+          ..where((t) => t.userId.equals(userId)))
+        .get();
+    final diary = _DiaryExport(
+      slots: mealSlots,
+      entries: mealEntries,
+      favoriteFoods: favoriteFoods,
+      favoriteMeals: favoriteMeals,
+    );
 
     final exportedAt = DateTime.now().toUtc();
     final totalRecords =
@@ -96,6 +119,7 @@ final class LgpdDataExporter {
         (profile == null ? 0 : 1) +
         targetsHistory.length +
         foodUsage.length +
+        diary.recordCount +
         consents.length +
         entries.length +
         events.length +
@@ -108,6 +132,7 @@ final class LgpdDataExporter {
         profile: profile,
         targetsHistory: targetsHistory,
         foodUsage: foodUsage,
+        diary: diary,
         consents: consents,
         entries: entries,
         events: events,
@@ -118,6 +143,7 @@ final class LgpdDataExporter {
         profile: profile,
         targetsHistory: targetsHistory,
         foodUsage: foodUsage,
+        diary: diary,
         consents: consents,
         entries: entries,
         events: events,
@@ -161,13 +187,14 @@ final class LgpdDataExporter {
     required UserProfileRow? profile,
     required List<NutritionTargetsRow> targetsHistory,
     required List<FoodUsageRow> foodUsage,
+    required _DiaryExport diary,
     required List<PrivacyConsent> consents,
     required List<DiagnosticEntry> entries,
     required List<DomainEventRecord> events,
     required List<SyncOutboxEntry> outbox,
   }) {
     final payload = <String, Object?>{
-      'schema_version': '1.2.0',
+      'schema_version': '1.3.0',
       'exported_at': exportedAt.toIso8601String(),
       'user': {
         'id': user.id,
@@ -179,6 +206,28 @@ final class LgpdDataExporter {
       'user_profile': profile == null ? null : _profileJson(profile),
       'nutrition_targets_history': [
         for (final row in targetsHistory) _targetsJson(row),
+      ],
+      'meal_slots': [for (final row in diary.slots) _slotJson(row)],
+      'meal_entries': [for (final row in diary.entries) _mealEntryJson(row)],
+      'favorite_foods': [
+        for (final row in diary.favoriteFoods)
+          {
+            'id': row.id,
+            'food_id': row.foodId,
+            'item': _tryDecodeJson(row.itemJson),
+            'created_at': row.createdAt.toIso8601String(),
+          },
+      ],
+      'favorite_meals': [
+        for (final row in diary.favoriteMeals)
+          {
+            'id': row.id,
+            'name': row.name,
+            'items': _tryDecodeJson(row.itemsJson),
+            'default_slot_key': row.defaultSlotKey,
+            'created_at': row.createdAt.toIso8601String(),
+            'updated_at': row.updatedAt.toIso8601String(),
+          },
       ],
       'food_usage': [
         for (final row in foodUsage)
@@ -245,6 +294,7 @@ final class LgpdDataExporter {
     required UserProfileRow? profile,
     required List<NutritionTargetsRow> targetsHistory,
     required List<FoodUsageRow> foodUsage,
+    required _DiaryExport diary,
     required List<PrivacyConsent> consents,
     required List<DiagnosticEntry> entries,
     required List<DomainEventRecord> events,
@@ -283,6 +333,54 @@ final class LgpdDataExporter {
           row.validFrom.toIso8601String(),
           '${row.kcal} kcal (${row.source})',
           jsonEncode(_targetsJson(row)),
+        ]),
+      );
+    }
+
+    for (final row in diary.slots) {
+      buffer.writeln(
+        _csvRow([
+          'meal_slot',
+          row.id,
+          row.createdAt.toIso8601String(),
+          row.name,
+          jsonEncode(_slotJson(row)),
+        ]),
+      );
+    }
+
+    for (final row in diary.entries) {
+      buffer.writeln(
+        _csvRow([
+          'meal_entry',
+          row.id,
+          row.loggedAt.toIso8601String(),
+          '${row.localDate} ${row.foodName} (${row.kcal.round()} kcal)',
+          jsonEncode(_mealEntryJson(row)),
+        ]),
+      );
+    }
+
+    for (final row in diary.favoriteFoods) {
+      buffer.writeln(
+        _csvRow([
+          'favorite_food',
+          row.id,
+          row.createdAt.toIso8601String(),
+          row.foodId,
+          row.itemJson,
+        ]),
+      );
+    }
+
+    for (final row in diary.favoriteMeals) {
+      buffer.writeln(
+        _csvRow([
+          'favorite_meal',
+          row.id,
+          row.createdAt.toIso8601String(),
+          row.name,
+          row.itemsJson,
         ]),
       );
     }
@@ -370,6 +468,41 @@ final class LgpdDataExporter {
     };
   }
 
+  static Map<String, Object?> _slotJson(MealSlotRow row) {
+    return {
+      'id': row.id,
+      'slot_key': row.slotKey,
+      'name': row.name,
+      'sort_order': row.sortOrder,
+      'is_enabled': row.isEnabled,
+      'default_time': row.defaultTime,
+    };
+  }
+
+  static Map<String, Object?> _mealEntryJson(MealEntryRow row) {
+    return {
+      'id': row.id,
+      'local_date': row.localDate,
+      'slot_id': row.slotId,
+      'food_id': row.foodId,
+      'food_name': row.foodName,
+      'food_source': row.foodSource,
+      'portion_label': row.portionLabel,
+      'portion_grams': row.portionGrams,
+      'quantity': row.quantity,
+      'grams': row.grams,
+      'kcal': row.kcal,
+      'protein_g': row.proteinG,
+      'carbs_g': row.carbsG,
+      'fat_g': row.fatG,
+      'fiber_g': row.fiberG,
+      'sodium_mg': row.sodiumMg,
+      'entry_source': row.entrySource,
+      'is_estimated': row.isEstimated,
+      'logged_at': row.loggedAt.toIso8601String(),
+    };
+  }
+
   static Map<String, Object?> _targetsJson(NutritionTargetsRow row) {
     return {
       'id': row.id,
@@ -410,6 +543,27 @@ final class LgpdDataExporter {
         escaped.contains('\r');
     return needsQuotes ? '"$escaped"' : escaped;
   }
+}
+
+/// Dados do diario alimentar incluidos na exportacao (Modulo 3).
+final class _DiaryExport {
+  const _DiaryExport({
+    required this.slots,
+    required this.entries,
+    required this.favoriteFoods,
+    required this.favoriteMeals,
+  });
+
+  final List<MealSlotRow> slots;
+  final List<MealEntryRow> entries;
+  final List<FavoriteFoodRow> favoriteFoods;
+  final List<FavoriteMealRow> favoriteMeals;
+
+  int get recordCount =>
+      slots.length +
+      entries.length +
+      favoriteFoods.length +
+      favoriteMeals.length;
 }
 
 final lgpdDataExporterProvider = Provider<LgpdDataExporter>((ref) {

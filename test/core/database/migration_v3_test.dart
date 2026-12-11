@@ -12,7 +12,7 @@ import '../../helpers/schema_downgrade.dart';
 
 void main() {
   test(
-    'migracao v2 -> v3 cria o catalogo com FTS5 e preserva o Modulo 1',
+    'migracao v2 -> atual cria o catalogo com FTS5 e preserva o Modulo 1',
     () async {
       final dir = Directory.systemTemp.createTempSync('nutrihub_migration_v3_');
       addTearDown(() => dir.deleteSync(recursive: true));
@@ -27,6 +27,7 @@ void main() {
       await current.close();
 
       final raw = sqlite3.open(file.path);
+      dropModule3Tables(raw);
       dropModule2Tables(raw);
       raw.execute('PRAGMA user_version = 2;');
       raw.close();
@@ -37,7 +38,7 @@ void main() {
       final version = await upgraded
           .customSelect('PRAGMA user_version;')
           .getSingle();
-      expect(version.data.values.first, 3);
+      expect(version.data.values.first, upgraded.schemaVersion);
       expect(
         (await upgraded.listDiagnosticEntries('user-1')).single.title,
         'Registro v2',

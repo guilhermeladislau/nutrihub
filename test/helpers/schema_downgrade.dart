@@ -1,5 +1,14 @@
 import 'package:sqlite3/sqlite3.dart';
 
+/// Remove as estruturas do Modulo 3 (diario alimentar) para simular um
+/// arquivo SQLite criado antes do schema v4.
+void dropModule3Tables(Database raw) {
+  raw.execute('DROP TABLE IF EXISTS meal_entries;');
+  raw.execute('DROP TABLE IF EXISTS meal_slots;');
+  raw.execute('DROP TABLE IF EXISTS favorite_foods;');
+  raw.execute('DROP TABLE IF EXISTS favorite_meals;');
+}
+
 /// Remove as estruturas do Modulo 2 (catalogo de alimentos) para simular um
 /// arquivo SQLite criado antes do schema v3.
 void dropModule2Tables(Database raw) {
