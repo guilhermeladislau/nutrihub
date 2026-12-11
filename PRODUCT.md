@@ -25,15 +25,16 @@ Uso rápido várias vezes ao dia em pé no balcão da cozinha (luz natural/fria)
 ## Capabilities and Constraints
 
 - Aplicativo Flutter (`Dart ^3.14`, `material_ui`, `flutter_riverpod`, `go_router`, `drift` SQLite + FTS5 + fila `sync_outbox` com `UUIDv7`, `supabase_flutter`), com suporte a Android, iOS, Linux e Flutter Web (via Drift WASM para inspeção e testes com Playwright).
-- Escopo funcional atual (Módulos 0 e 1):
+- Escopo funcional atual (Módulos 0, 1 e 2):
   - `/auth`: criação/login de conta offline-first no SQLite + preenchimento rápido pessoal.
   - `/consent`: consentimento explícito LGPD para dados de saúde, aviso clínico e IA efêmera.
   - `/onboarding`: perfil fisiológico (nascimento, sexo biológico, altura, peso, % de gordura opcional, atividade, objetivo) → metas sugeridas (Mifflin-St Jeor ou Katch-McArdle, GET, macros por g/kg, fibras 14 g/1000 kcal, água 35 ml/kg), editáveis com recálculo 4/4/9 e guardrails educativos (piso calórico bloqueia o salvamento; demais avisos só informam).
   - `/home`: painel diário do NutriHub com as metas vigentes do perfil (visão real de produto de nutrição/constância/registro rápido e busca FTS5 brasileira, mantendo o diagnóstico técnico offline/sync/eventos acessível sem dominar a tela como tela de debug).
+  - `/foods` (aberta pela Home): catálogo offline com 596 alimentos (TACO 4ª ed. NEPA/UNICAMP + leites USDA + preparações NutriHub), busca FTS5 sem acento com sinônimos regionais (aipim/macaxeira, cacetinho/pão de sal) ranqueada por relevância, popularidade e uso pessoal; folha de porção que alterna gramas ↔ medidas caseiras aproximadas (`2 fatias → 50 g`) recalculando kcal/macros/micronutrientes na hora; consulta de código de barras no Open Food Facts com cache local.
   - `/goals` (aba **Metas**): edição de perfil e metas; cada mudança cria uma nova vigência em `nutrition_targets_history` e o histórico fica visível.
   - `/ranks`: escada progressiva unificada dos 9 Tiers (`1–1000`, subdivisões `I • II • III`).
   - `/privacy`: central LGPD (sessão, consentimentos, exportação real JSON/CSV, logout mantendo dados locais e exclusão irreversível da conta).
-- As `Key(...)` de widgets usadas pela suíte de testes (`auth_*`, `consent_*`, `insert_sample_button`, `fts_search_field`, `entry_*`, `simulated_airplane_switch`, `simulate_remote_switch`, `export_json_button`, `export_csv_button`, `sign_out_button`, `delete_account_button`, `profile_*`, `activity_level_*`, `onboarding_*`, `targets_*`, `guardrail_*`, `goals_*`) devem ser preservadas.
+- As `Key(...)` de widgets usadas pela suíte de testes (`auth_*`, `consent_*`, `insert_sample_button`, `fts_search_field`, `entry_*`, `simulated_airplane_switch`, `simulate_remote_switch`, `export_json_button`, `export_csv_button`, `sign_out_button`, `delete_account_button`, `profile_*`, `activity_level_*`, `onboarding_*`, `targets_*`, `guardrail_*`, `goals_*`, `food_*`, `portion_*`, `barcode_lookup_*`, `open_food_catalog_button`) devem ser preservadas.
 
 ## Brand Commitments
 
