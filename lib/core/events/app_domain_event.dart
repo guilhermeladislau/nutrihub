@@ -227,3 +227,58 @@ final class MealLoggedEvent extends AppDomainEvent {
          },
        );
 }
+
+/// Pesagem registrada (Modulo 5). Alimenta o contexto corporal e o M6.
+final class WeightLoggedEvent extends AppDomainEvent {
+  WeightLoggedEvent({
+    required super.id,
+    required super.userId,
+    required super.occurredAt,
+    required String localDate,
+    required double weightKg,
+    required double trendKg,
+    double? bodyFatPercent,
+  }) : super(
+         domain: DomainCategory.body,
+         eventType: 'weight_logged',
+         aggregateId: localDate,
+         payload: {
+           'local_date': localDate,
+           'weight_kg': double.parse(weightKg.toStringAsFixed(2)),
+           'trend_kg': double.parse(trendKg.toStringAsFixed(2)),
+           'body_fat_percent': ?bodyFatPercent,
+         },
+       );
+}
+
+/// Medidas corporais registradas (Modulo 5).
+final class MeasurementsLoggedEvent extends AppDomainEvent {
+  MeasurementsLoggedEvent({
+    required super.id,
+    required super.userId,
+    required super.occurredAt,
+    required String localDate,
+    required Map<String, double> valuesCm,
+  }) : super(
+         domain: DomainCategory.body,
+         eventType: 'measurements_logged',
+         aggregateId: localDate,
+         payload: {'local_date': localDate, 'values_cm': valuesCm},
+       );
+}
+
+/// Foto de progresso adicionada (Modulo 5). So metadados, nunca a imagem.
+final class ProgressPhotoAddedEvent extends AppDomainEvent {
+  ProgressPhotoAddedEvent({
+    required super.id,
+    required super.userId,
+    required super.occurredAt,
+    required String localDate,
+    required String pose,
+  }) : super(
+         domain: DomainCategory.body,
+         eventType: 'progress_photo_added',
+         aggregateId: '$localDate:$pose',
+         payload: {'local_date': localDate, 'pose': pose},
+       );
+}

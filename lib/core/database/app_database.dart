@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrihub/core/database/connection/database_connection.dart';
+import 'package:nutrihub/core/database/tables/body_tracking_tables.dart';
 import 'package:nutrihub/core/database/tables/food_catalog_tables.dart';
 import 'package:nutrihub/core/database/tables/foundation_tables.dart';
 import 'package:nutrihub/core/database/tables/meal_diary_tables.dart';
@@ -49,6 +50,9 @@ final class OutboxSummary {
     FavoriteFoods,
     FavoriteMeals,
     VoiceFoodAliases,
+    WeightEntries,
+    BodyMeasurements,
+    ProgressPhotos,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -69,7 +73,7 @@ class AppDatabase extends _$AppDatabase {
   IdGenerator get idGenerator => _idGenerator;
 
   @override
-  int get schemaVersion => 5;
+  int get schemaVersion => 6;
 
   @override
   MigrationStrategy get migration {
@@ -80,6 +84,7 @@ class AppDatabase extends _$AppDatabase {
         await _createModule1Indexes();
         await _createFoodCatalogFtsAndIndexes();
         await _createMealDiaryIndexes();
+        await _createBodyTrackingIndexes();
       },
       onUpgrade: (Migrator m, int from, int to) async {
         if (from < 2) {
@@ -107,6 +112,13 @@ class AppDatabase extends _$AppDatabase {
         if (from < 5) {
           // Modulo 4: memoria pessoal do registro por voz.
           await m.createTable(voiceFoodAliases);
+        }
+        if (from < 6) {
+          // Modulo 5: peso, medidas e fotos de progresso.
+          await m.createTable(weightEntries);
+          await m.createTable(bodyMeasurements);
+          await m.createTable(progressPhotos);
+          await _createBodyTrackingIndexes();
         }
       },
       beforeOpen: (OpeningDetails details) async {
@@ -240,6 +252,21 @@ class AppDatabase extends _$AppDatabase {
     await customStatement(
       'CREATE INDEX IF NOT EXISTS idx_meal_slots_user '
       'ON meal_slots (user_id, sort_order);',
+    );
+  }
+
+  Future<void> _createBodyTrackingIndexes() async {
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_weight_entries_user_date '
+      'ON weight_entries (user_id, local_date);',
+    );
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_body_measurements_user_date '
+      'ON body_measurements (user_id, local_date);',
+    );
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_progress_photos_user_date '
+      'ON progress_photos (user_id, local_date);',
     );
   }
 
@@ -492,6 +519,12 @@ class AppDatabase extends _$AppDatabase {
   Future<void> purgeAllUserData(String userId) {
     return transaction(() async {
       await (delete(voiceFoodAliases)..where((t) => t.userId.equals(userId)))
+          .go();
+      await (delete(weightEntries)..where((t) => t.userId.equals(userId)))
+          .go();
+      await (delete(bodyMeasurements)..where((t) => t.userId.equals(userId)))
+          .go();
+      await (delete(progressPhotos)..where((t) => t.userId.equals(userId)))
           .go();
       await (delete(mealEntries)..where((t) => t.userId.equals(userId))).go();
       await (delete(mealSlots)..where((t) => t.userId.equals(userId))).go();

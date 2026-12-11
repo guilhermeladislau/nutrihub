@@ -139,6 +139,53 @@ final class ProfileGoalsRepository {
   /// Valida, aplica guardrails e salva perfil + metas numa transacao atomica.
   ///
   /// Uma nova vigencia so e criada quando algo mudou em relacao a ativa.
+  /// Contexto corporal atual (Modulo 5): a pesagem mais recente atualiza o
+  /// peso (e o % de gordura, quando informado) do perfil. As metas vigentes
+  /// nao mudam sozinhas; a pessoa recalcula na aba Metas quando quiser.
+  Future<void> updateCurrentBody({
+    required String userId,
+    required double weightKg,
+    double? bodyFatPercent,
+  }) async {
+    final existing = await getProfile(userId);
+    if (existing == null) {
+      return;
+    }
+    final now = _now();
+    final profile = BiometricProfile(
+      id: existing.id,
+      userId: userId,
+      birthDate: existing.birthDate,
+      sex: existing.sex,
+      heightCm: existing.heightCm,
+      weightKg: weightKg,
+      bodyFatPercent: bodyFatPercent ?? existing.bodyFatPercent,
+      activityLevel: existing.activityLevel,
+      goal: existing.goal,
+      createdAt: existing.createdAt,
+      updatedAt: now,
+    );
+    await _db.transaction(() async {
+      await (_db.update(
+        _db.userProfiles,
+      )..where((t) => t.id.equals(profile.id))).write(
+        UserProfilesCompanion(
+          weightKg: Value(profile.weightKg),
+          bodyFatPercent: Value(profile.bodyFatPercent),
+          updatedAt: Value(now),
+        ),
+      );
+      await _db.enqueueOutbox(
+        userId: userId,
+        entityTable: 'user_profiles',
+        entityId: profile.id,
+        operation: 'upsert',
+        payload: _profilePayload(profile),
+        now: now,
+      );
+    });
+  }
+
   Future<ProfileGoalsSaveResult> saveProfileAndTargets({
     required String userId,
     required ProfileDraft draft,

@@ -142,6 +142,17 @@ final class SupabaseSyncRemoteGateway implements SyncRemoteGateway {
     if (!isRemoteConfigured) {
       return;
     }
+    // Fotos de progresso (Modulo 5) ficam no Storage: apagar os arquivos
+    // pela API antes do RPC que limpa as tabelas.
+    try {
+      final bucket = _resolvedClient.storage.from('progress-photos');
+      final files = await bucket.list(path: userId);
+      if (files.isNotEmpty) {
+        await bucket.remove([for (final f in files) '$userId/${f.name}']);
+      }
+    } on Object {
+      // Bucket ausente (backup nunca usado) nao impede a exclusao.
+    }
     await _resolvedClient.rpc<void>('delete_my_account_data');
   }
 }

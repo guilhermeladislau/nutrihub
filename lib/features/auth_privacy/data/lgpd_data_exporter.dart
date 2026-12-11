@@ -110,12 +110,27 @@ final class LgpdDataExporter {
           ..where((t) => t.userId.equals(userId))
           ..orderBy([(t) => OrderingTerm.asc(t.aliasKey)]))
         .get();
+    final weights = await (_db.select(_db.weightEntries)
+          ..where((t) => t.userId.equals(userId))
+          ..orderBy([(t) => OrderingTerm.asc(t.localDate)]))
+        .get();
+    final measurements = await (_db.select(_db.bodyMeasurements)
+          ..where((t) => t.userId.equals(userId))
+          ..orderBy([(t) => OrderingTerm.asc(t.localDate)]))
+        .get();
+    final photos = await (_db.select(_db.progressPhotos)
+          ..where((t) => t.userId.equals(userId))
+          ..orderBy([(t) => OrderingTerm.asc(t.localDate)]))
+        .get();
     final diary = _DiaryExport(
       slots: mealSlots,
       entries: mealEntries,
       favoriteFoods: favoriteFoods,
       favoriteMeals: favoriteMeals,
       voiceAliases: voiceAliases,
+      weights: weights,
+      measurements: measurements,
+      photos: photos,
     );
 
     final exportedAt = DateTime.now().toUtc();
@@ -199,7 +214,7 @@ final class LgpdDataExporter {
     required List<SyncOutboxEntry> outbox,
   }) {
     final payload = <String, Object?>{
-      'schema_version': '1.4.0',
+      'schema_version': '1.5.0',
       'exported_at': exportedAt.toIso8601String(),
       'user': {
         'id': user.id,
@@ -232,6 +247,39 @@ final class LgpdDataExporter {
             'default_slot_key': row.defaultSlotKey,
             'created_at': row.createdAt.toIso8601String(),
             'updated_at': row.updatedAt.toIso8601String(),
+          },
+      ],
+      'weight_entries': [
+        for (final row in diary.weights)
+          {
+            'id': row.id,
+            'local_date': row.localDate,
+            'weight_kg': row.weightKg,
+            'body_fat_percent': row.bodyFatPercent,
+            'note': row.note,
+          },
+      ],
+      'body_measurements': [
+        for (final row in diary.measurements)
+          {
+            'id': row.id,
+            'local_date': row.localDate,
+            'site': row.site,
+            'value_cm': row.valueCm,
+          },
+      ],
+      // Portabilidade (LGPD art. 18, V): a propria imagem vai junto.
+      'progress_photos': [
+        for (final row in diary.photos)
+          {
+            'id': row.id,
+            'local_date': row.localDate,
+            'pose': row.pose,
+            'mime_type': row.mimeType,
+            'cloud_backup_path': row.remotePath,
+            'image_base64': row.imageBytes == null
+                ? null
+                : base64Encode(row.imageBytes!),
           },
       ],
       'voice_food_aliases': [
@@ -397,6 +445,43 @@ final class LgpdDataExporter {
           row.createdAt.toIso8601String(),
           row.name,
           row.itemsJson,
+        ]),
+      );
+    }
+
+    for (final row in diary.weights) {
+      buffer.writeln(
+        _csvRow([
+          'weight_entry',
+          row.id,
+          row.localDate,
+          '${row.weightKg} kg',
+          jsonEncode({'body_fat_percent': row.bodyFatPercent, 'note': row.note}),
+        ]),
+      );
+    }
+
+    for (final row in diary.measurements) {
+      buffer.writeln(
+        _csvRow([
+          'body_measurement',
+          row.id,
+          row.localDate,
+          row.site,
+          '${row.valueCm} cm',
+        ]),
+      );
+    }
+
+    // CSV leva so os metadados; a imagem vai na exportacao JSON.
+    for (final row in diary.photos) {
+      buffer.writeln(
+        _csvRow([
+          'progress_photo',
+          row.id,
+          row.localDate,
+          row.pose,
+          jsonEncode({'cloud_backup_path': row.remotePath}),
         ]),
       );
     }
@@ -577,8 +662,8 @@ final class LgpdDataExporter {
   }
 }
 
-/// Dados do diario alimentar (Modulo 3) e da memoria de voz (Modulo 4)
-/// incluidos na exportacao.
+/// Dados do diario alimentar (Modulo 3), da memoria de voz (Modulo 4) e do
+/// acompanhamento corporal (Modulo 5) incluidos na exportacao.
 final class _DiaryExport {
   const _DiaryExport({
     required this.slots,
@@ -586,6 +671,9 @@ final class _DiaryExport {
     required this.favoriteFoods,
     required this.favoriteMeals,
     required this.voiceAliases,
+    required this.weights,
+    required this.measurements,
+    required this.photos,
   });
 
   final List<MealSlotRow> slots;
@@ -593,13 +681,19 @@ final class _DiaryExport {
   final List<FavoriteFoodRow> favoriteFoods;
   final List<FavoriteMealRow> favoriteMeals;
   final List<VoiceFoodAliasRow> voiceAliases;
+  final List<WeightEntryRow> weights;
+  final List<BodyMeasurementRow> measurements;
+  final List<ProgressPhotoRow> photos;
 
   int get recordCount =>
       slots.length +
       entries.length +
       favoriteFoods.length +
       favoriteMeals.length +
-      voiceAliases.length;
+      voiceAliases.length +
+      weights.length +
+      measurements.length +
+      photos.length;
 }
 
 final lgpdDataExporterProvider = Provider<LgpdDataExporter>((ref) {

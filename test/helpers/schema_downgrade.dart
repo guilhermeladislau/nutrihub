@@ -1,5 +1,12 @@
 import 'package:sqlite3/sqlite3.dart';
 
+/// Remove peso, medidas e fotos do Modulo 5 (schema v6).
+void dropModule5Tables(Database raw) {
+  raw.execute('DROP TABLE IF EXISTS weight_entries;');
+  raw.execute('DROP TABLE IF EXISTS body_measurements;');
+  raw.execute('DROP TABLE IF EXISTS progress_photos;');
+}
+
 /// Remove a memoria de voz do Modulo 4 (schema v5).
 void dropModule4Tables(Database raw) {
   raw.execute('DROP TABLE IF EXISTS voice_food_aliases;');
