@@ -25,9 +25,10 @@ void main() {
     await current.close();
 
     final raw = sqlite3.open(file.path);
+    dropModule6Tables(raw);
     dropModule5Tables(raw);
-      dropModule4Tables(raw);
-      dropModule3Tables(raw);
+    dropModule4Tables(raw);
+    dropModule3Tables(raw);
     raw.execute('PRAGMA user_version = 3;');
     raw.close();
 

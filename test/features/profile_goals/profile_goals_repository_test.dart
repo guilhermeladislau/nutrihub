@@ -251,7 +251,7 @@ void main() {
         format: ExportFormat.json,
       );
       final decoded = jsonDecode(json.content) as Map<String, dynamic>;
-      expect(decoded['schema_version'], '1.5.0');
+      expect(decoded['schema_version'], '1.6.0');
       final exportedProfile = decoded['user_profile'] as Map<String, dynamic>;
       expect(exportedProfile['birth_date'], '1990-03-15');
       expect(

@@ -122,6 +122,13 @@ final class LgpdDataExporter {
           ..where((t) => t.userId.equals(userId))
           ..orderBy([(t) => OrderingTerm.asc(t.localDate)]))
         .get();
+    final xpLedger = await (_db.select(_db.xpLedger)
+          ..where((t) => t.userId.equals(userId))
+          ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+        .get();
+    final ranks = await (_db.select(
+      _db.userRanks,
+    )..where((t) => t.userId.equals(userId))).get();
     final diary = _DiaryExport(
       slots: mealSlots,
       entries: mealEntries,
@@ -131,6 +138,8 @@ final class LgpdDataExporter {
       weights: weights,
       measurements: measurements,
       photos: photos,
+      xpLedger: xpLedger,
+      ranks: ranks,
     );
 
     final exportedAt = DateTime.now().toUtc();
@@ -214,7 +223,7 @@ final class LgpdDataExporter {
     required List<SyncOutboxEntry> outbox,
   }) {
     final payload = <String, Object?>{
-      'schema_version': '1.5.0',
+      'schema_version': '1.6.0',
       'exported_at': exportedAt.toIso8601String(),
       'user': {
         'id': user.id,
@@ -280,6 +289,28 @@ final class LgpdDataExporter {
             'image_base64': row.imageBytes == null
                 ? null
                 : base64Encode(row.imageBytes!),
+          },
+      ],
+      'xp_ledger': [
+        for (final row in diary.xpLedger)
+          {
+            'id': row.id,
+            'source_domain': row.sourceDomain,
+            'event_type': row.eventType,
+            'xp_amount': row.xpAmount,
+            'reference_id': row.referenceId,
+            'local_date': row.localDate,
+            'created_at': row.createdAt.toUtc().toIso8601String(),
+          },
+      ],
+      'user_ranks': [
+        for (final row in diary.ranks)
+          {
+            'id': row.id,
+            'rank_key': row.rankKey,
+            'score': row.score,
+            'best_score': row.bestScore,
+            'updated_at': row.updatedAt.toUtc().toIso8601String(),
           },
       ],
       'voice_food_aliases': [
@@ -486,6 +517,30 @@ final class LgpdDataExporter {
       );
     }
 
+    for (final row in diary.xpLedger) {
+      buffer.writeln(
+        _csvRow([
+          'xp',
+          row.id,
+          row.localDate,
+          '${row.eventType} ${row.referenceId}',
+          '${row.xpAmount} XP',
+        ]),
+      );
+    }
+
+    for (final row in diary.ranks) {
+      buffer.writeln(
+        _csvRow([
+          'rank',
+          row.id,
+          row.updatedAt.toUtc().toIso8601String(),
+          row.rankKey,
+          jsonEncode({'score': row.score, 'best_score': row.bestScore}),
+        ]),
+      );
+    }
+
     for (final row in diary.voiceAliases) {
       buffer.writeln(
         _csvRow([
@@ -674,6 +729,8 @@ final class _DiaryExport {
     required this.weights,
     required this.measurements,
     required this.photos,
+    required this.xpLedger,
+    required this.ranks,
   });
 
   final List<MealSlotRow> slots;
@@ -684,6 +741,8 @@ final class _DiaryExport {
   final List<WeightEntryRow> weights;
   final List<BodyMeasurementRow> measurements;
   final List<ProgressPhotoRow> photos;
+  final List<XpLedgerRow> xpLedger;
+  final List<UserRankRow> ranks;
 
   int get recordCount =>
       slots.length +
@@ -693,7 +752,9 @@ final class _DiaryExport {
       voiceAliases.length +
       weights.length +
       measurements.length +
-      photos.length;
+      photos.length +
+      xpLedger.length +
+      ranks.length;
 }
 
 final lgpdDataExporterProvider = Provider<LgpdDataExporter>((ref) {

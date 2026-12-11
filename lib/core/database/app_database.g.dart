@@ -11079,6 +11079,950 @@ class ProgressPhotosCompanion extends UpdateCompanion<ProgressPhotoRow> {
   }
 }
 
+class $XpLedgerTable extends XpLedger
+    with TableInfo<$XpLedgerTable, XpLedgerRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $XpLedgerTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _sourceDomainMeta = const VerificationMeta(
+    'sourceDomain',
+  );
+  @override
+  late final GeneratedColumn<String> sourceDomain = GeneratedColumn<String>(
+    'source_domain',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _eventTypeMeta = const VerificationMeta(
+    'eventType',
+  );
+  @override
+  late final GeneratedColumn<String> eventType = GeneratedColumn<String>(
+    'event_type',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _xpAmountMeta = const VerificationMeta(
+    'xpAmount',
+  );
+  @override
+  late final GeneratedColumn<int> xpAmount = GeneratedColumn<int>(
+    'xp_amount',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _referenceIdMeta = const VerificationMeta(
+    'referenceId',
+  );
+  @override
+  late final GeneratedColumn<String> referenceId = GeneratedColumn<String>(
+    'reference_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _localDateMeta = const VerificationMeta(
+    'localDate',
+  );
+  @override
+  late final GeneratedColumn<String> localDate = GeneratedColumn<String>(
+    'local_date',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    userId,
+    sourceDomain,
+    eventType,
+    xpAmount,
+    referenceId,
+    localDate,
+    createdAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'xp_ledger';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<XpLedgerRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('source_domain')) {
+      context.handle(
+        _sourceDomainMeta,
+        sourceDomain.isAcceptableOrUnknown(
+          data['source_domain']!,
+          _sourceDomainMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_sourceDomainMeta);
+    }
+    if (data.containsKey('event_type')) {
+      context.handle(
+        _eventTypeMeta,
+        eventType.isAcceptableOrUnknown(data['event_type']!, _eventTypeMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_eventTypeMeta);
+    }
+    if (data.containsKey('xp_amount')) {
+      context.handle(
+        _xpAmountMeta,
+        xpAmount.isAcceptableOrUnknown(data['xp_amount']!, _xpAmountMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_xpAmountMeta);
+    }
+    if (data.containsKey('reference_id')) {
+      context.handle(
+        _referenceIdMeta,
+        referenceId.isAcceptableOrUnknown(
+          data['reference_id']!,
+          _referenceIdMeta,
+        ),
+      );
+    } else if (isInserting) {
+      context.missing(_referenceIdMeta);
+    }
+    if (data.containsKey('local_date')) {
+      context.handle(
+        _localDateMeta,
+        localDate.isAcceptableOrUnknown(data['local_date']!, _localDateMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_localDateMeta);
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {userId, eventType, referenceId},
+  ];
+  @override
+  XpLedgerRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return XpLedgerRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      sourceDomain: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}source_domain'],
+      )!,
+      eventType: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}event_type'],
+      )!,
+      xpAmount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}xp_amount'],
+      )!,
+      referenceId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}reference_id'],
+      )!,
+      localDate: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}local_date'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+    );
+  }
+
+  @override
+  $XpLedgerTable createAlias(String alias) {
+    return $XpLedgerTable(attachedDatabase, alias);
+  }
+}
+
+class XpLedgerRow extends DataClass implements Insertable<XpLedgerRow> {
+  /// UUID deterministico (v5) de `user|event_type|reference_id`: dois
+  /// aparelhos que concedem a mesma recompensa geram o mesmo id.
+  final String id;
+  final String userId;
+
+  /// `nutrition` | `body` | `workout`.
+  final String sourceDomain;
+  final String eventType;
+  final int xpAmount;
+  final String referenceId;
+
+  /// Dia (local) a que a recompensa pertence; base do teto diario.
+  final String localDate;
+  final DateTime createdAt;
+  const XpLedgerRow({
+    required this.id,
+    required this.userId,
+    required this.sourceDomain,
+    required this.eventType,
+    required this.xpAmount,
+    required this.referenceId,
+    required this.localDate,
+    required this.createdAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['user_id'] = Variable<String>(userId);
+    map['source_domain'] = Variable<String>(sourceDomain);
+    map['event_type'] = Variable<String>(eventType);
+    map['xp_amount'] = Variable<int>(xpAmount);
+    map['reference_id'] = Variable<String>(referenceId);
+    map['local_date'] = Variable<String>(localDate);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    return map;
+  }
+
+  XpLedgerCompanion toCompanion(bool nullToAbsent) {
+    return XpLedgerCompanion(
+      id: Value(id),
+      userId: Value(userId),
+      sourceDomain: Value(sourceDomain),
+      eventType: Value(eventType),
+      xpAmount: Value(xpAmount),
+      referenceId: Value(referenceId),
+      localDate: Value(localDate),
+      createdAt: Value(createdAt),
+    );
+  }
+
+  factory XpLedgerRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return XpLedgerRow(
+      id: serializer.fromJson<String>(json['id']),
+      userId: serializer.fromJson<String>(json['userId']),
+      sourceDomain: serializer.fromJson<String>(json['sourceDomain']),
+      eventType: serializer.fromJson<String>(json['eventType']),
+      xpAmount: serializer.fromJson<int>(json['xpAmount']),
+      referenceId: serializer.fromJson<String>(json['referenceId']),
+      localDate: serializer.fromJson<String>(json['localDate']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'userId': serializer.toJson<String>(userId),
+      'sourceDomain': serializer.toJson<String>(sourceDomain),
+      'eventType': serializer.toJson<String>(eventType),
+      'xpAmount': serializer.toJson<int>(xpAmount),
+      'referenceId': serializer.toJson<String>(referenceId),
+      'localDate': serializer.toJson<String>(localDate),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+    };
+  }
+
+  XpLedgerRow copyWith({
+    String? id,
+    String? userId,
+    String? sourceDomain,
+    String? eventType,
+    int? xpAmount,
+    String? referenceId,
+    String? localDate,
+    DateTime? createdAt,
+  }) => XpLedgerRow(
+    id: id ?? this.id,
+    userId: userId ?? this.userId,
+    sourceDomain: sourceDomain ?? this.sourceDomain,
+    eventType: eventType ?? this.eventType,
+    xpAmount: xpAmount ?? this.xpAmount,
+    referenceId: referenceId ?? this.referenceId,
+    localDate: localDate ?? this.localDate,
+    createdAt: createdAt ?? this.createdAt,
+  );
+  XpLedgerRow copyWithCompanion(XpLedgerCompanion data) {
+    return XpLedgerRow(
+      id: data.id.present ? data.id.value : this.id,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      sourceDomain: data.sourceDomain.present
+          ? data.sourceDomain.value
+          : this.sourceDomain,
+      eventType: data.eventType.present ? data.eventType.value : this.eventType,
+      xpAmount: data.xpAmount.present ? data.xpAmount.value : this.xpAmount,
+      referenceId: data.referenceId.present
+          ? data.referenceId.value
+          : this.referenceId,
+      localDate: data.localDate.present ? data.localDate.value : this.localDate,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('XpLedgerRow(')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('sourceDomain: $sourceDomain, ')
+          ..write('eventType: $eventType, ')
+          ..write('xpAmount: $xpAmount, ')
+          ..write('referenceId: $referenceId, ')
+          ..write('localDate: $localDate, ')
+          ..write('createdAt: $createdAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    userId,
+    sourceDomain,
+    eventType,
+    xpAmount,
+    referenceId,
+    localDate,
+    createdAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is XpLedgerRow &&
+          other.id == this.id &&
+          other.userId == this.userId &&
+          other.sourceDomain == this.sourceDomain &&
+          other.eventType == this.eventType &&
+          other.xpAmount == this.xpAmount &&
+          other.referenceId == this.referenceId &&
+          other.localDate == this.localDate &&
+          other.createdAt == this.createdAt);
+}
+
+class XpLedgerCompanion extends UpdateCompanion<XpLedgerRow> {
+  final Value<String> id;
+  final Value<String> userId;
+  final Value<String> sourceDomain;
+  final Value<String> eventType;
+  final Value<int> xpAmount;
+  final Value<String> referenceId;
+  final Value<String> localDate;
+  final Value<DateTime> createdAt;
+  final Value<int> rowid;
+  const XpLedgerCompanion({
+    this.id = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.sourceDomain = const Value.absent(),
+    this.eventType = const Value.absent(),
+    this.xpAmount = const Value.absent(),
+    this.referenceId = const Value.absent(),
+    this.localDate = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  XpLedgerCompanion.insert({
+    required String id,
+    required String userId,
+    required String sourceDomain,
+    required String eventType,
+    required int xpAmount,
+    required String referenceId,
+    required String localDate,
+    required DateTime createdAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       userId = Value(userId),
+       sourceDomain = Value(sourceDomain),
+       eventType = Value(eventType),
+       xpAmount = Value(xpAmount),
+       referenceId = Value(referenceId),
+       localDate = Value(localDate),
+       createdAt = Value(createdAt);
+  static Insertable<XpLedgerRow> custom({
+    Expression<String>? id,
+    Expression<String>? userId,
+    Expression<String>? sourceDomain,
+    Expression<String>? eventType,
+    Expression<int>? xpAmount,
+    Expression<String>? referenceId,
+    Expression<String>? localDate,
+    Expression<DateTime>? createdAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (userId != null) 'user_id': userId,
+      if (sourceDomain != null) 'source_domain': sourceDomain,
+      if (eventType != null) 'event_type': eventType,
+      if (xpAmount != null) 'xp_amount': xpAmount,
+      if (referenceId != null) 'reference_id': referenceId,
+      if (localDate != null) 'local_date': localDate,
+      if (createdAt != null) 'created_at': createdAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  XpLedgerCompanion copyWith({
+    Value<String>? id,
+    Value<String>? userId,
+    Value<String>? sourceDomain,
+    Value<String>? eventType,
+    Value<int>? xpAmount,
+    Value<String>? referenceId,
+    Value<String>? localDate,
+    Value<DateTime>? createdAt,
+    Value<int>? rowid,
+  }) {
+    return XpLedgerCompanion(
+      id: id ?? this.id,
+      userId: userId ?? this.userId,
+      sourceDomain: sourceDomain ?? this.sourceDomain,
+      eventType: eventType ?? this.eventType,
+      xpAmount: xpAmount ?? this.xpAmount,
+      referenceId: referenceId ?? this.referenceId,
+      localDate: localDate ?? this.localDate,
+      createdAt: createdAt ?? this.createdAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (sourceDomain.present) {
+      map['source_domain'] = Variable<String>(sourceDomain.value);
+    }
+    if (eventType.present) {
+      map['event_type'] = Variable<String>(eventType.value);
+    }
+    if (xpAmount.present) {
+      map['xp_amount'] = Variable<int>(xpAmount.value);
+    }
+    if (referenceId.present) {
+      map['reference_id'] = Variable<String>(referenceId.value);
+    }
+    if (localDate.present) {
+      map['local_date'] = Variable<String>(localDate.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('XpLedgerCompanion(')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('sourceDomain: $sourceDomain, ')
+          ..write('eventType: $eventType, ')
+          ..write('xpAmount: $xpAmount, ')
+          ..write('referenceId: $referenceId, ')
+          ..write('localDate: $localDate, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
+class $UserRanksTable extends UserRanks
+    with TableInfo<$UserRanksTable, UserRankRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $UserRanksTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _rankKeyMeta = const VerificationMeta(
+    'rankKey',
+  );
+  @override
+  late final GeneratedColumn<String> rankKey = GeneratedColumn<String>(
+    'rank_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _scoreMeta = const VerificationMeta('score');
+  @override
+  late final GeneratedColumn<int> score = GeneratedColumn<int>(
+    'score',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _bestScoreMeta = const VerificationMeta(
+    'bestScore',
+  );
+  @override
+  late final GeneratedColumn<int> bestScore = GeneratedColumn<int>(
+    'best_score',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    userId,
+    rankKey,
+    score,
+    bestScore,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'user_ranks';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<UserRankRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('rank_key')) {
+      context.handle(
+        _rankKeyMeta,
+        rankKey.isAcceptableOrUnknown(data['rank_key']!, _rankKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_rankKeyMeta);
+    }
+    if (data.containsKey('score')) {
+      context.handle(
+        _scoreMeta,
+        score.isAcceptableOrUnknown(data['score']!, _scoreMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_scoreMeta);
+    }
+    if (data.containsKey('best_score')) {
+      context.handle(
+        _bestScoreMeta,
+        bestScore.isAcceptableOrUnknown(data['best_score']!, _bestScoreMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_bestScoreMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {userId, rankKey},
+  ];
+  @override
+  UserRankRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return UserRankRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      rankKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}rank_key'],
+      )!,
+      score: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}score'],
+      )!,
+      bestScore: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}best_score'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $UserRanksTable createAlias(String alias) {
+    return $UserRanksTable(attachedDatabase, alias);
+  }
+}
+
+class UserRankRow extends DataClass implements Insertable<UserRankRow> {
+  final String id;
+  final String userId;
+
+  /// `nutrition_consistency` (M6); grupos musculares no M13.
+  final String rankKey;
+  final int score;
+
+  /// Melhor pontuacao ja alcancada: comemoracoes so acima dela.
+  final int bestScore;
+  final DateTime updatedAt;
+  const UserRankRow({
+    required this.id,
+    required this.userId,
+    required this.rankKey,
+    required this.score,
+    required this.bestScore,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['user_id'] = Variable<String>(userId);
+    map['rank_key'] = Variable<String>(rankKey);
+    map['score'] = Variable<int>(score);
+    map['best_score'] = Variable<int>(bestScore);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  UserRanksCompanion toCompanion(bool nullToAbsent) {
+    return UserRanksCompanion(
+      id: Value(id),
+      userId: Value(userId),
+      rankKey: Value(rankKey),
+      score: Value(score),
+      bestScore: Value(bestScore),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory UserRankRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return UserRankRow(
+      id: serializer.fromJson<String>(json['id']),
+      userId: serializer.fromJson<String>(json['userId']),
+      rankKey: serializer.fromJson<String>(json['rankKey']),
+      score: serializer.fromJson<int>(json['score']),
+      bestScore: serializer.fromJson<int>(json['bestScore']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'userId': serializer.toJson<String>(userId),
+      'rankKey': serializer.toJson<String>(rankKey),
+      'score': serializer.toJson<int>(score),
+      'bestScore': serializer.toJson<int>(bestScore),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  UserRankRow copyWith({
+    String? id,
+    String? userId,
+    String? rankKey,
+    int? score,
+    int? bestScore,
+    DateTime? updatedAt,
+  }) => UserRankRow(
+    id: id ?? this.id,
+    userId: userId ?? this.userId,
+    rankKey: rankKey ?? this.rankKey,
+    score: score ?? this.score,
+    bestScore: bestScore ?? this.bestScore,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  UserRankRow copyWithCompanion(UserRanksCompanion data) {
+    return UserRankRow(
+      id: data.id.present ? data.id.value : this.id,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      rankKey: data.rankKey.present ? data.rankKey.value : this.rankKey,
+      score: data.score.present ? data.score.value : this.score,
+      bestScore: data.bestScore.present ? data.bestScore.value : this.bestScore,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserRankRow(')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('rankKey: $rankKey, ')
+          ..write('score: $score, ')
+          ..write('bestScore: $bestScore, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode =>
+      Object.hash(id, userId, rankKey, score, bestScore, updatedAt);
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is UserRankRow &&
+          other.id == this.id &&
+          other.userId == this.userId &&
+          other.rankKey == this.rankKey &&
+          other.score == this.score &&
+          other.bestScore == this.bestScore &&
+          other.updatedAt == this.updatedAt);
+}
+
+class UserRanksCompanion extends UpdateCompanion<UserRankRow> {
+  final Value<String> id;
+  final Value<String> userId;
+  final Value<String> rankKey;
+  final Value<int> score;
+  final Value<int> bestScore;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const UserRanksCompanion({
+    this.id = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.rankKey = const Value.absent(),
+    this.score = const Value.absent(),
+    this.bestScore = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  UserRanksCompanion.insert({
+    required String id,
+    required String userId,
+    required String rankKey,
+    required int score,
+    required int bestScore,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       userId = Value(userId),
+       rankKey = Value(rankKey),
+       score = Value(score),
+       bestScore = Value(bestScore),
+       updatedAt = Value(updatedAt);
+  static Insertable<UserRankRow> custom({
+    Expression<String>? id,
+    Expression<String>? userId,
+    Expression<String>? rankKey,
+    Expression<int>? score,
+    Expression<int>? bestScore,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (userId != null) 'user_id': userId,
+      if (rankKey != null) 'rank_key': rankKey,
+      if (score != null) 'score': score,
+      if (bestScore != null) 'best_score': bestScore,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  UserRanksCompanion copyWith({
+    Value<String>? id,
+    Value<String>? userId,
+    Value<String>? rankKey,
+    Value<int>? score,
+    Value<int>? bestScore,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return UserRanksCompanion(
+      id: id ?? this.id,
+      userId: userId ?? this.userId,
+      rankKey: rankKey ?? this.rankKey,
+      score: score ?? this.score,
+      bestScore: bestScore ?? this.bestScore,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (rankKey.present) {
+      map['rank_key'] = Variable<String>(rankKey.value);
+    }
+    if (score.present) {
+      map['score'] = Variable<int>(score.value);
+    }
+    if (bestScore.present) {
+      map['best_score'] = Variable<int>(bestScore.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('UserRanksCompanion(')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('rankKey: $rankKey, ')
+          ..write('score: $score, ')
+          ..write('bestScore: $bestScore, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -11112,6 +12056,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     this,
   );
   late final $ProgressPhotosTable progressPhotos = $ProgressPhotosTable(this);
+  late final $XpLedgerTable xpLedger = $XpLedgerTable(this);
+  late final $UserRanksTable userRanks = $UserRanksTable(this);
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -11136,6 +12082,8 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     weightEntries,
     bodyMeasurements,
     progressPhotos,
+    xpLedger,
+    userRanks,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -17040,6 +17988,497 @@ typedef $$ProgressPhotosTableProcessedTableManager =
       ProgressPhotoRow,
       PrefetchHooks Function()
     >;
+typedef $$XpLedgerTableCreateCompanionBuilder = XpLedgerCompanion Function({
+  required String id,
+  required String userId,
+  required String sourceDomain,
+  required String eventType,
+  required int xpAmount,
+  required String referenceId,
+  required String localDate,
+  required DateTime createdAt,
+  Value<int> rowid,
+});
+typedef $$XpLedgerTableUpdateCompanionBuilder = XpLedgerCompanion Function({
+  Value<String> id,
+  Value<String> userId,
+  Value<String> sourceDomain,
+  Value<String> eventType,
+  Value<int> xpAmount,
+  Value<String> referenceId,
+  Value<String> localDate,
+  Value<DateTime> createdAt,
+  Value<int> rowid,
+});
+
+class $$XpLedgerTableFilterComposer
+    extends Composer<_$AppDatabase, $XpLedgerTable> {
+  $$XpLedgerTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get sourceDomain => $composableBuilder(
+    column: $table.sourceDomain,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get eventType => $composableBuilder(
+    column: $table.eventType,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get xpAmount => $composableBuilder(
+    column: $table.xpAmount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get referenceId => $composableBuilder(
+    column: $table.referenceId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get localDate => $composableBuilder(
+    column: $table.localDate,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$XpLedgerTableOrderingComposer
+    extends Composer<_$AppDatabase, $XpLedgerTable> {
+  $$XpLedgerTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get sourceDomain => $composableBuilder(
+    column: $table.sourceDomain,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get eventType => $composableBuilder(
+    column: $table.eventType,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get xpAmount => $composableBuilder(
+    column: $table.xpAmount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get referenceId => $composableBuilder(
+    column: $table.referenceId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get localDate => $composableBuilder(
+    column: $table.localDate,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$XpLedgerTableAnnotationComposer
+    extends Composer<_$AppDatabase, $XpLedgerTable> {
+  $$XpLedgerTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get sourceDomain => $composableBuilder(
+    column: $table.sourceDomain,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get eventType =>
+      $composableBuilder(column: $table.eventType, builder: (column) => column);
+
+  GeneratedColumn<int> get xpAmount =>
+      $composableBuilder(column: $table.xpAmount, builder: (column) => column);
+
+  GeneratedColumn<String> get referenceId => $composableBuilder(
+    column: $table.referenceId,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<String> get localDate =>
+      $composableBuilder(column: $table.localDate, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+}
+
+class $$XpLedgerTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $XpLedgerTable,
+          XpLedgerRow,
+          $$XpLedgerTableFilterComposer,
+          $$XpLedgerTableOrderingComposer,
+          $$XpLedgerTableAnnotationComposer,
+          $$XpLedgerTableCreateCompanionBuilder,
+          $$XpLedgerTableUpdateCompanionBuilder,
+          (
+            XpLedgerRow,
+            BaseReferences<_$AppDatabase, $XpLedgerTable, XpLedgerRow>,
+          ),
+          XpLedgerRow,
+          PrefetchHooks Function()
+        > {
+  $$XpLedgerTableTableManager(_$AppDatabase db, $XpLedgerTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$XpLedgerTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$XpLedgerTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$XpLedgerTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<String> sourceDomain = const Value.absent(),
+                Value<String> eventType = const Value.absent(),
+                Value<int> xpAmount = const Value.absent(),
+                Value<String> referenceId = const Value.absent(),
+                Value<String> localDate = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => XpLedgerCompanion(
+                id: id,
+                userId: userId,
+                sourceDomain: sourceDomain,
+                eventType: eventType,
+                xpAmount: xpAmount,
+                referenceId: referenceId,
+                localDate: localDate,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String userId,
+                required String sourceDomain,
+                required String eventType,
+                required int xpAmount,
+                required String referenceId,
+                required String localDate,
+                required DateTime createdAt,
+                Value<int> rowid = const Value.absent(),
+              }) => XpLedgerCompanion.insert(
+                id: id,
+                userId: userId,
+                sourceDomain: sourceDomain,
+                eventType: eventType,
+                xpAmount: xpAmount,
+                referenceId: referenceId,
+                localDate: localDate,
+                createdAt: createdAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$XpLedgerTable, XpLedgerRow>(table),
+                  BaseReferences<_$AppDatabase, $XpLedgerTable, XpLedgerRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$XpLedgerTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $XpLedgerTable,
+      XpLedgerRow,
+      $$XpLedgerTableFilterComposer,
+      $$XpLedgerTableOrderingComposer,
+      $$XpLedgerTableAnnotationComposer,
+      $$XpLedgerTableCreateCompanionBuilder,
+      $$XpLedgerTableUpdateCompanionBuilder,
+      (XpLedgerRow, BaseReferences<_$AppDatabase, $XpLedgerTable, XpLedgerRow>),
+      XpLedgerRow,
+      PrefetchHooks Function()
+    >;
+typedef $$UserRanksTableCreateCompanionBuilder = UserRanksCompanion Function({
+  required String id,
+  required String userId,
+  required String rankKey,
+  required int score,
+  required int bestScore,
+  required DateTime updatedAt,
+  Value<int> rowid,
+});
+typedef $$UserRanksTableUpdateCompanionBuilder = UserRanksCompanion Function({
+  Value<String> id,
+  Value<String> userId,
+  Value<String> rankKey,
+  Value<int> score,
+  Value<int> bestScore,
+  Value<DateTime> updatedAt,
+  Value<int> rowid,
+});
+
+class $$UserRanksTableFilterComposer
+    extends Composer<_$AppDatabase, $UserRanksTable> {
+  $$UserRanksTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get rankKey => $composableBuilder(
+    column: $table.rankKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get score => $composableBuilder(
+    column: $table.score,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get bestScore => $composableBuilder(
+    column: $table.bestScore,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$UserRanksTableOrderingComposer
+    extends Composer<_$AppDatabase, $UserRanksTable> {
+  $$UserRanksTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get rankKey => $composableBuilder(
+    column: $table.rankKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get score => $composableBuilder(
+    column: $table.score,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get bestScore => $composableBuilder(
+    column: $table.bestScore,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$UserRanksTableAnnotationComposer
+    extends Composer<_$AppDatabase, $UserRanksTable> {
+  $$UserRanksTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get rankKey =>
+      $composableBuilder(column: $table.rankKey, builder: (column) => column);
+
+  GeneratedColumn<int> get score =>
+      $composableBuilder(column: $table.score, builder: (column) => column);
+
+  GeneratedColumn<int> get bestScore =>
+      $composableBuilder(column: $table.bestScore, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$UserRanksTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $UserRanksTable,
+          UserRankRow,
+          $$UserRanksTableFilterComposer,
+          $$UserRanksTableOrderingComposer,
+          $$UserRanksTableAnnotationComposer,
+          $$UserRanksTableCreateCompanionBuilder,
+          $$UserRanksTableUpdateCompanionBuilder,
+          (
+            UserRankRow,
+            BaseReferences<_$AppDatabase, $UserRanksTable, UserRankRow>,
+          ),
+          UserRankRow,
+          PrefetchHooks Function()
+        > {
+  $$UserRanksTableTableManager(_$AppDatabase db, $UserRanksTable table)
+    : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$UserRanksTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$UserRanksTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$UserRanksTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<String> rankKey = const Value.absent(),
+                Value<int> score = const Value.absent(),
+                Value<int> bestScore = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => UserRanksCompanion(
+                id: id,
+                userId: userId,
+                rankKey: rankKey,
+                score: score,
+                bestScore: bestScore,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String userId,
+                required String rankKey,
+                required int score,
+                required int bestScore,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => UserRanksCompanion.insert(
+                id: id,
+                userId: userId,
+                rankKey: rankKey,
+                score: score,
+                bestScore: bestScore,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$UserRanksTable, UserRankRow>(table),
+                  BaseReferences<_$AppDatabase, $UserRanksTable, UserRankRow>(
+                    db,
+                    table,
+                    e,
+                  ),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$UserRanksTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $UserRanksTable,
+      UserRankRow,
+      $$UserRanksTableFilterComposer,
+      $$UserRanksTableOrderingComposer,
+      $$UserRanksTableAnnotationComposer,
+      $$UserRanksTableCreateCompanionBuilder,
+      $$UserRanksTableUpdateCompanionBuilder,
+      (
+        UserRankRow,
+        BaseReferences<_$AppDatabase, $UserRanksTable, UserRankRow>,
+      ),
+      UserRankRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -17085,4 +18524,8 @@ class $AppDatabaseManager {
       $$BodyMeasurementsTableTableManager(_db, _db.bodyMeasurements);
   $$ProgressPhotosTableTableManager get progressPhotos =>
       $$ProgressPhotosTableTableManager(_db, _db.progressPhotos);
+  $$XpLedgerTableTableManager get xpLedger =>
+      $$XpLedgerTableTableManager(_db, _db.xpLedger);
+  $$UserRanksTableTableManager get userRanks =>
+      $$UserRanksTableTableManager(_db, _db.userRanks);
 }

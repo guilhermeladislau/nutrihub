@@ -6,6 +6,7 @@ import 'package:nutrihub/core/database/connection/database_connection.dart';
 import 'package:nutrihub/core/database/tables/body_tracking_tables.dart';
 import 'package:nutrihub/core/database/tables/food_catalog_tables.dart';
 import 'package:nutrihub/core/database/tables/foundation_tables.dart';
+import 'package:nutrihub/core/database/tables/gamification_tables.dart';
 import 'package:nutrihub/core/database/tables/meal_diary_tables.dart';
 import 'package:nutrihub/core/database/tables/voice_logging_tables.dart';
 import 'package:nutrihub/core/ids/id_generator.dart';
@@ -53,6 +54,8 @@ final class OutboxSummary {
     WeightEntries,
     BodyMeasurements,
     ProgressPhotos,
+    XpLedger,
+    UserRanks,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -73,7 +76,7 @@ class AppDatabase extends _$AppDatabase {
   IdGenerator get idGenerator => _idGenerator;
 
   @override
-  int get schemaVersion => 6;
+  int get schemaVersion => 7;
 
   @override
   MigrationStrategy get migration {
@@ -85,6 +88,7 @@ class AppDatabase extends _$AppDatabase {
         await _createFoodCatalogFtsAndIndexes();
         await _createMealDiaryIndexes();
         await _createBodyTrackingIndexes();
+        await _createGamificationIndexes();
       },
       onUpgrade: (Migrator m, int from, int to) async {
         if (from < 2) {
@@ -119,6 +123,12 @@ class AppDatabase extends _$AppDatabase {
           await m.createTable(bodyMeasurements);
           await m.createTable(progressPhotos);
           await _createBodyTrackingIndexes();
+        }
+        if (from < 7) {
+          // Modulo 6: razao de XP e ranks.
+          await m.createTable(xpLedger);
+          await m.createTable(userRanks);
+          await _createGamificationIndexes();
         }
       },
       beforeOpen: (OpeningDetails details) async {
@@ -267,6 +277,13 @@ class AppDatabase extends _$AppDatabase {
     await customStatement(
       'CREATE INDEX IF NOT EXISTS idx_progress_photos_user_date '
       'ON progress_photos (user_id, local_date);',
+    );
+  }
+
+  Future<void> _createGamificationIndexes() async {
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_xp_ledger_user_date '
+      'ON xp_ledger (user_id, local_date);',
     );
   }
 
@@ -526,6 +543,8 @@ class AppDatabase extends _$AppDatabase {
           .go();
       await (delete(progressPhotos)..where((t) => t.userId.equals(userId)))
           .go();
+      await (delete(xpLedger)..where((t) => t.userId.equals(userId))).go();
+      await (delete(userRanks)..where((t) => t.userId.equals(userId))).go();
       await (delete(appMetadataEntries)
             ..where((t) => t.key.equals('photo_cloud_backup:$userId')))
           .go();

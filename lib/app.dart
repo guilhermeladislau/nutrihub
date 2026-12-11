@@ -4,6 +4,7 @@ import 'package:nutrihub/core/router/app_router.dart';
 import 'package:nutrihub/core/sync/sync_engine.dart';
 import 'package:nutrihub/core/theme/app_theme.dart';
 import 'package:nutrihub/core/theme/theme_mode_controller.dart';
+import 'package:nutrihub/features/gamification/application/gamification_engine.dart';
 
 /// Widget raiz do NutriHub com tema claro/escuro, roteamento e SyncEngine ativos.
 class NutriHubApp extends ConsumerWidget {
@@ -13,6 +14,8 @@ class NutriHubApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     // Mantem o SyncEngine inicializado para escutar transicoes de rede.
     ref.watch(syncEngineProvider);
+    // Motor de gamificacao (Modulo 6) escutando o barramento de eventos.
+    ref.watch(gamificationEngineProvider);
     final router = ref.watch(appRouterProvider);
     final themeMode = ref.watch(themeModeProvider);
 

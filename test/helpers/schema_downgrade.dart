@@ -1,5 +1,11 @@
 import 'package:sqlite3/sqlite3.dart';
 
+/// Remove a razao de XP e os ranks do Modulo 6 (schema v7).
+void dropModule6Tables(Database raw) {
+  raw.execute('DROP TABLE IF EXISTS xp_ledger;');
+  raw.execute('DROP TABLE IF EXISTS user_ranks;');
+}
+
 /// Remove peso, medidas e fotos do Modulo 5 (schema v6).
 void dropModule5Tables(Database raw) {
   raw.execute('DROP TABLE IF EXISTS weight_entries;');
