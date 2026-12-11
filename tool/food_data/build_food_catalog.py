@@ -26,7 +26,7 @@ RAW = ROOT / "tool" / "food_data" / "raw"
 OUTPUT = ROOT / "assets" / "data" / "food_catalog.json"
 
 # Incrementar sempre que o conteudo gerado mudar: o app reimporta o catalogo.
-CATALOG_VERSION = "taco4-2011+nh2"
+CATALOG_VERSION = "taco4-2011+nh3"
 
 CITATION = (
     "TACO - Tabela Brasileira de Composição de Alimentos, 4ª edição revisada e "
@@ -172,7 +172,7 @@ COMMON: set[int] = {
     358, 383, 396, 408, 413, 317, 301, 489, 487, 486, 457, 459, 462, 464,
     467, 468, 469, 507, 492, 260, 272, 110, 109, 100, 115, 116, 152, 132,
     93, 140, 131, 122, 586, 558, 584, 582, 480, 481, 478, 540, 537, 538,
-    539, 527, 526, 542, 549, 547, 545, 541, 555, 556, 530, 386, 56, 58,
+    539, 527, 526, 542, 549, 547, 545, 546, 555, 556, 530, 386, 56, 58,
     163, 164, 169, 207, 208, 216, 221, 228, 231, 232, 237, 251, 256,
 }
 COOKED_HINTS = ("cozid", "grelhad", "assad", "frit", "refogad")
@@ -193,6 +193,7 @@ KEYWORD_RULES: list[tuple[tuple[str, ...], str]] = [
     (("biscoito",), "bolacha"),
     (("refrigerante",), "refri"),
     (("frango",), "galinha"),
+    (("salada, de legumes, cozida no vapor",), "legumes variados cozidos mix de legumes"),
     (("feijão, fradinho",), "feijão de corda"),
     (("macarrão",), "massa"),
     (("carne, bovina",), "boi carne vermelha"),
