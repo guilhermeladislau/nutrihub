@@ -208,6 +208,17 @@ void main() {
       await tester.pumpAndSettle();
       expect(_text(tester, 'diary_tray_summary'), startsWith('1 item'));
 
+      // Home: anel e medias leem o mesmo diario.
+      await tester.pageBack();
+      await tester.pumpAndSettle();
+      await tester.tap(find.byIcon(Icons.grid_view_outlined));
+      await tester.pumpAndSettle();
+      expect(_text(tester, 'ring_consumed_value'), todayKcal.split(' ').first);
+      await tester.ensureVisible(find.byKey(const Key('period_avg_kcal')));
+      await tester.pumpAndSettle();
+      // Periodo termina hoje: a copia feita para amanha nao entra na media.
+      expect(_text(tester, 'period_logged_days'), startsWith('1 de 7 dias'));
+
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pump(const Duration(seconds: 5));
       await db.close();

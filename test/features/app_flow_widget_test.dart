@@ -12,7 +12,7 @@ import '../helpers/onboarding_helpers.dart';
 
 void main() {
   testWidgets(
-    'fluxo completo offline: Auth -> Consentimento LGPD -> Home + SplitFlap + FTS5',
+    'fluxo completo offline: Auth -> Consentimento LGPD -> Home com anel + SplitFlap',
     (tester) async {
       final db = AppDatabase.forTesting(NativeDatabase.memory());
       var dbClosed = false;
@@ -79,35 +79,30 @@ void main() {
       // Modulo 1: perfil fisiologico + metas antes da Home.
       await completeOnboardingWithSuggestion(tester);
 
-      // Chega na Home da Fundacao com SplitFlapMetricBoard zerado inicialmente.
+      // Chega na Home: anel de calorias + SplitFlap zerados (diario vazio).
       expect(find.text('Olá, Gui Tester'), findsOneWidget);
       expect(find.byType(SplitFlapMetricBoard), findsOneWidget);
-      expect(find.byKey(const Key('insert_sample_button')), findsOneWidget);
+      expect(find.byKey(const Key('calorie_ring_panel')), findsOneWidget);
+      expect(
+        tester.widget<Text>(find.byKey(const Key('ring_consumed_value'))).data,
+        '0',
+      );
+      expect(find.byKey(const Key('home_log_meal_button')), findsOneWidget);
 
-      // Insere registro brasileiro offline e observa SplitFlap + Outbox + FTS5.
+      // Gravacao offline de teste fica na gaveta de diagnostico.
+      await tester.ensureVisible(find.byKey(const Key('diagnostics_drawer')));
+      await tester.tap(find.byKey(const Key('diagnostics_drawer')));
+      await tester.pumpAndSettle();
       await tester.ensureVisible(find.byKey(const Key('insert_sample_button')));
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('insert_sample_button')));
       await tester.pumpAndSettle();
-
-      expect(find.text('420'), findsOneWidget);
+      expect(find.byKey(const Key('diagnostic_write_latency')), findsOneWidget);
 
       await tester.ensureVisible(find.byType(SyncStatusBanner));
       await tester.pumpAndSettle();
-      // Consentimento + perfil + metas + registro de exemplo.
-      expect(find.text('Pendentes na fila: 4'), findsOneWidget);
-
-      await tester.ensureVisible(find.byKey(const Key('fts_search_field')));
-      await tester.pumpAndSettle();
-      expect(find.text('Pão de queijo e Açaí com banana'), findsOneWidget);
-
-      await tester.enterText(
-        find.byKey(const Key('fts_search_field')),
-        'pao queijo',
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text('Pão de queijo e Açaí com banana'), findsOneWidget);
+      // Consentimento + perfil + metas + 5 refeicoes padrao + registro de teste.
+      expect(find.text('Pendentes na fila: 9'), findsOneWidget);
 
       dbClosed = true;
       await db.close();

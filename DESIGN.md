@@ -183,8 +183,8 @@ A disciplined neutral-first palette anchored by matte graphite and warm daylight
 ## Layout
 
 NutriHub uses an adaptive structural shell (`AppShellScreen`):
-- **Compact (`< 720px`):** Full-width body with a `68px` bottom `NavigationBar` separated by a `1px` top hairline rule (`Hoje`, `Metas`, `9 Ranks`, `Privacidade`), `16px` outer screen padding, and `14px` vertical spacing between panels.
-- **Expanded (`>= 720px`):** Persistent left `NavigationRail` (`80px` compact, `216px` extended at `>= 1040px`) on `railSurface` separated by a `1px` `VerticalDivider`. `/home` switches to an asymmetric two-column workspace at `>= 900px` (`flex: 6` for `SplitFlapMetricBoard` + `Registro rápido` on the left; `flex: 5` for FTS5 search, `Constância & Saldo de Referência`, and collapsed technical diagnostics on the right), capped at `1180px` max width.
+- **Compact (`< 720px`):** Full-width body with a `68px` bottom `NavigationBar` separated by a `1px` top hairline rule (`Hoje`, `Diário`, `Metas`, `9 Ranks`, `Privacidade`), `16px` outer screen padding, and `14px` vertical spacing between panels.
+- **Expanded (`>= 720px`):** Persistent left `NavigationRail` (`80px` compact, `216px` extended at `>= 1040px`) on `railSurface` separated by a `1px` `VerticalDivider`. `/home` switches to an asymmetric two-column workspace at `>= 900px` (`flex: 5` for the calorie ring + `Refeições de Hoje` on the left; `flex: 6` for `SplitFlapMetricBoard`, `Média do Período`, `Constância`, and collapsed technical diagnostics on the right), capped at `1180px` max width. On compact widths the order is ring → macros → meals → period → constância → diagnostics. `/diary` caps its column at `820px`.
 - **Auth & Focused Flows:** `/auth` scales from a centered single column (`<= 480px`) to a balanced two-column arrival layout (`>= 840px`, max `940px`).
 
 ## Elevation & Depth
@@ -225,8 +225,18 @@ Every component inherits `ConcourseThemeTokens` via `ThemeExtension` and exposes
 - **Focus:** `1.5px` `colorScheme.primary` amber border (`#F59E0B` / `#92400E`).
 
 ### Navigation
-- **Mobile (`< 720px`):** 4-destination `NavigationBar` (`Hoje`, `Metas`, `9 Ranks`, `Privacidade`) with `primaryContainer` indicator pill and crisp `1px` top border.
+- **Mobile (`< 720px`):** 5-destination `NavigationBar` (`Hoje`, `Diário`, `Metas`, `9 Ranks`, `Privacidade`) with `primaryContainer` indicator pill and crisp `1px` top border.
 - **Tablet / Web (`>= 720px`):** Left `NavigationRail` on `railSurface` with NutriHub emblem + `OFFLINE-FIRST` lamp and bottom theme switcher.
+
+### Calorie Ring (`CalorieRingPanel`)
+- **Behavior:** `196px` ring with a `16px` butt-capped stroke over a `recessedCell` track and a `1px` outer `ruleColor` hairline. The center shows the remaining kcal in tabular figures (`RESTANTES`), or `+N` with `ACIMA DA META` once the goal is passed. Overflow beyond 100% draws as a thin `4px` inner second lap in `signalAmber`.
+- **Status colors:** `strongRuleColor` em aberto, `signalCyan` em andamento, `signalEmerald` equilibrado (±10%), `signalAmber` acima. Never red; above-goal days show a neutral line about the weekly average.
+- **Macro pills on the board:** short labels (`EM ABERTO`, `NO RITMO`, `EQUILIBRADO`, `ACIMA`) so they fit the `REFERÊNCIA` column at `390px`.
+
+### Diary (`DiaryScreen`, `AddFoodScreen`)
+- **Week strip:** 7 day cells (`SEG`…`DOM` condensed header + tabular day number), `primaryContainer` fill for the selected day, `primary` border for today, and a `5px` `signalEmerald` lamp on days with entries.
+- **Meal cards:** `ConcoursePanel` per enabled slot with uppercase condensed name, `N itens · X kcal` summary, an outlined add button and an overflow menu; entry rows are separated by `1px` rules with kcal in tabular figures and an amber lamp for estimated entries.
+- **Tray:** bottom bar with removable `InputChip`s, `N itens · X kcal` plus `em <refeição>`, and a single `Salvar` filled button.
 
 ### Split-Flap Metric Board (`SplitFlapMetricBoard` & `SplitFlapCell`)
 - **Behavior:** Displays fixed tabular columns (`INDICADOR`, `REGISTRO`, `REFERÊNCIA`). Each `SplitFlapCell` renders a two-half tonal split (`#191D23` over `#0E1115` in dark mode; `#ECEAE2` over `#DDDAD0` in light mode) separated by a `1.5px` horizontal center hinge line (`#060708` / `#8C877A`) and side hinge notches, animating numeric transitions over `180ms` (`Curves.easeOutCubic` + shallow X-axis tilt) and falling back cleanly when reduced motion is active.

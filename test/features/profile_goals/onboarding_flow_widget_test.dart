@@ -147,11 +147,11 @@ void main() {
       await tester.tap(find.byKey(const Key('onboarding_save_button')));
       await tester.pumpAndSettle();
 
-      // Home exibe a meta vigente do perfil no quadro do dia.
+      // Home exibe a meta vigente do perfil no anel e no quadro do dia.
       expect(find.text('Olá, Gui'), findsOneWidget);
       expect(
-        find.text('Meta ${formatThousandsPtBr(2500)} kcal'),
-        findsOneWidget,
+        tester.widget<Text>(find.byKey(const Key('ring_target_value'))).data,
+        formatThousandsPtBr(2500),
       );
       expect(find.text('Meta 150 g'), findsOneWidget);
 
