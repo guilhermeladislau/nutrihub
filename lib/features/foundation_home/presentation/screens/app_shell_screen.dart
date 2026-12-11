@@ -131,9 +131,9 @@ class AppShellScreen extends StatelessWidget {
                           label: Text('Metas'),
                         ),
                         NavigationRailDestination(
-                          icon: Icon(Icons.military_tech_outlined),
-                          selectedIcon: Icon(Icons.military_tech_rounded),
-                          label: Text('9 Ranks'),
+                          icon: Icon(Icons.monitor_weight_outlined),
+                          selectedIcon: Icon(Icons.monitor_weight_rounded),
+                          label: Text('Corpo'),
                         ),
                         NavigationRailDestination(
                           icon: Icon(Icons.shield_outlined),
@@ -181,9 +181,9 @@ class AppShellScreen extends StatelessWidget {
                   label: 'Metas',
                 ),
                 NavigationDestination(
-                  icon: Icon(Icons.military_tech_outlined),
-                  selectedIcon: Icon(Icons.military_tech_rounded),
-                  label: '9 Ranks',
+                  icon: Icon(Icons.monitor_weight_outlined),
+                  selectedIcon: Icon(Icons.monitor_weight_rounded),
+                  label: 'Corpo',
                 ),
                 NavigationDestination(
                   icon: Icon(Icons.shield_outlined),

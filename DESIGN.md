@@ -183,7 +183,7 @@ A disciplined neutral-first palette anchored by matte graphite and warm daylight
 ## Layout
 
 NutriHub uses an adaptive structural shell (`AppShellScreen`):
-- **Compact (`< 720px`):** Full-width body with a `68px` bottom `NavigationBar` separated by a `1px` top hairline rule (`Hoje`, `Diário`, `Metas`, `9 Ranks`, `Privacidade`), `16px` outer screen padding, and `14px` vertical spacing between panels.
+- **Compact (`< 720px`):** Full-width body with a `68px` bottom `NavigationBar` separated by a `1px` top hairline rule (`Hoje`, `Diário`, `Metas`, `Corpo`, `Privacidade`), `16px` outer screen padding, and `14px` vertical spacing between panels.
 - **Expanded (`>= 720px`):** Persistent left `NavigationRail` (`80px` compact, `216px` extended at `>= 1040px`) on `railSurface` separated by a `1px` `VerticalDivider`. `/home` switches to an asymmetric two-column workspace at `>= 900px` (`flex: 5` for the calorie ring + `Refeições de Hoje` on the left; `flex: 6` for `SplitFlapMetricBoard`, `Média do Período`, `Constância`, and collapsed technical diagnostics on the right), capped at `1180px` max width. On compact widths the order is ring → macros → meals → period → constância → diagnostics. `/diary` caps its column at `820px`.
 - **Auth & Focused Flows:** `/auth` scales from a centered single column (`<= 480px`) to a balanced two-column arrival layout (`>= 840px`, max `940px`).
 
@@ -225,7 +225,7 @@ Every component inherits `ConcourseThemeTokens` via `ThemeExtension` and exposes
 - **Focus:** `1.5px` `colorScheme.primary` amber border (`#F59E0B` / `#92400E`).
 
 ### Navigation
-- **Mobile (`< 720px`):** 5-destination `NavigationBar` (`Hoje`, `Diário`, `Metas`, `9 Ranks`, `Privacidade`) with `primaryContainer` indicator pill and crisp `1px` top border.
+- **Mobile (`< 720px`):** 5-destination `NavigationBar` (`Hoje`, `Diário`, `Metas`, `Corpo`, `Privacidade`); the ranks ladder opens from the Home Constância panel with `primaryContainer` indicator pill and crisp `1px` top border.
 - **Tablet / Web (`>= 720px`):** Left `NavigationRail` on `railSurface` with NutriHub emblem + `OFFLINE-FIRST` lamp and bottom theme switcher.
 
 ### Calorie Ring (`CalorieRingPanel`)
@@ -241,6 +241,12 @@ Every component inherits `ConcourseThemeTokens` via `ThemeExtension` and exposes
 ### Voice Logging (`VoiceCaptureSheet`, `VoiceConfirmScreen`)
 - **Capture sheet:** opens on the root navigator (covers the shell bar). A `92px` circular mic on `recessedCell` with a `2px` `strongRuleColor` ring; while recording it grows to `104px`, fills with `primary` and shows a stop glyph, an amber lamp and a tabular `0:07` timer. Label below in condensed header (`Segure para falar` / `Solte para enviar`). Errors and the AI-consent request appear as a recessed note with an amber lamp, never red. A hairline `ou digite` divider leads to the text field that works offline.
 - **Confirm screen:** slot dropdown + day `ActionChip` header, italic transcript, then one `ConcoursePanel` per item: food name (bold) + kcal in tabular figures, `Você disse: “…”`, status badges (amber `Quantidade estimada — confira` / `Não encontrado no banco`, emerald `Como da última vez`), `ChoiceChip` alternatives for 1-tap preparation swaps, and a −/portion/+ row with a tune button for the full portion sheet. Bottom bar mirrors the diary tray: `N itens · X kcal`, P/C/G line, single `Salvar`.
+
+### Body Tracking (`BodyScreen`)
+- **Headline:** three `SplitFlapCell`s (Tendência in `primary`, Balança neutral, Ritmo kg/sem colored by goal: emerald on track, amber too fast or wrong way, cyan when moving while maintaining) plus a lamp + one-line reading. No red, even for gains during a cut.
+- **Trend chart:** scale weigh-ins as small `onSurfaceVariant` dots, the 7-day EMA as a `3px` curved `primary` line, hairline horizontal grid only, tabular axis labels; `ChoiceChip` range filters above it. Fewer than 2 weigh-ins shows a plain hint instead of an empty chart.
+- **Measurements:** two date dropdowns (antes → depois) and rows of site · before · after · delta in tabular figures; deltas in `signalCyan` (direction is information, not judgement).
+- **Photos:** horizontal strip of `88px` thumbnails (pose + date), pose-guide sheet (segmented Frente/Perfil/Costas + framing tips) before the camera/gallery, and a full-screen before/after with matching pose and per-side date dropdowns.
 
 ### Split-Flap Metric Board (`SplitFlapMetricBoard` & `SplitFlapCell`)
 - **Behavior:** Displays fixed tabular columns (`INDICADOR`, `REGISTRO`, `REFERÊNCIA`). Each `SplitFlapCell` renders a two-half tonal split (`#191D23` over `#0E1115` in dark mode; `#ECEAE2` over `#DDDAD0` in light mode) separated by a `1.5px` horizontal center hinge line (`#060708` / `#8C877A`) and side hinge notches, animating numeric transitions over `180ms` (`Curves.easeOutCubic` + shallow X-axis tilt) and falling back cleanly when reduced motion is active.

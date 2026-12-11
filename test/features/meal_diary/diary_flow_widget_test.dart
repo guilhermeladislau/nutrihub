@@ -209,7 +209,8 @@ void main() {
       expect(_text(tester, 'diary_tray_summary'), startsWith('1 item'));
 
       // Home: anel e medias leem o mesmo diario.
-      await tester.pageBack();
+      // App em pt-BR: a dica do botao e 'Voltar', nao 'Back'.
+      await tester.tap(find.byType(BackButton));
       await tester.pumpAndSettle();
       await tester.tap(find.byIcon(Icons.grid_view_outlined));
       await tester.pumpAndSettle();

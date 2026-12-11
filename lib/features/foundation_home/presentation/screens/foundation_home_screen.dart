@@ -203,6 +203,13 @@ class FoundationHomeScreen extends ConsumerWidget {
             icon: const Icon(Icons.menu_book_rounded),
             label: const Text('Catálogo de alimentos (TACO)'),
           ),
+          const SizedBox(height: 6),
+          OutlinedButton.icon(
+            key: const Key('open_ranks_button'),
+            onPressed: () => unawaited(context.push('/ranks')),
+            icon: const Icon(Icons.military_tech_rounded),
+            label: const Text('Os 9 ranks'),
+          ),
         ],
       ),
     );

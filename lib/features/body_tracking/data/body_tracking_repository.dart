@@ -58,8 +58,7 @@ final class BodyTrackingRepository {
         code: 'invalid_weight',
       );
     }
-    if (bodyFatPercent != null &&
-        (bodyFatPercent < 2 || bodyFatPercent > 70)) {
+    if (bodyFatPercent != null && (bodyFatPercent < 2 || bodyFatPercent > 70)) {
       throw const AppException(
         'O percentual de gordura deve ficar entre 2% e 70%.',
         code: 'invalid_body_fat',
@@ -135,11 +134,9 @@ final class BodyTrackingRepository {
   }) async {
     final now = _now();
     await _db.transaction(() async {
-      final deleted =
-          await (_db.delete(_db.weightEntries)..where(
-                (t) => t.userId.equals(userId) & t.id.equals(entryId),
-              ))
-              .go();
+      final deleted = await (_db.delete(
+        _db.weightEntries,
+      )..where((t) => t.userId.equals(userId) & t.id.equals(entryId))).go();
       if (deleted > 0) {
         await _db.enqueueOutbox(
           userId: userId,
@@ -292,19 +289,17 @@ final class BodyTrackingRepository {
 
   Future<Uint8List?> photoBytes(String userId, String photoId) async {
     final row =
-        await (_db.select(_db.progressPhotos)..where(
-              (t) => t.userId.equals(userId) & t.id.equals(photoId),
-            ))
+        await (_db.select(_db.progressPhotos)
+              ..where((t) => t.userId.equals(userId) & t.id.equals(photoId)))
             .getSingleOrNull();
     return row?.imageBytes;
   }
 
   /// Fotos ainda sem copia na nuvem (para o backup opcional).
   Future<List<ProgressPhotoRow>> photosPendingBackup(String userId) {
-    return (_db.select(_db.progressPhotos)..where(
-          (t) => t.userId.equals(userId) & t.remotePath.isNull(),
-        ))
-        .get();
+    return (_db.select(
+      _db.progressPhotos,
+    )..where((t) => t.userId.equals(userId) & t.remotePath.isNull())).get();
   }
 
   Future<void> markBackedUp(String photoId, String remotePath) async {
@@ -362,9 +357,8 @@ final class BodyTrackingRepository {
     required String photoId,
   }) async {
     final row =
-        await (_db.select(_db.progressPhotos)..where(
-              (t) => t.userId.equals(userId) & t.id.equals(photoId),
-            ))
+        await (_db.select(_db.progressPhotos)
+              ..where((t) => t.userId.equals(userId) & t.id.equals(photoId)))
             .getSingleOrNull();
     if (row == null) {
       return null;

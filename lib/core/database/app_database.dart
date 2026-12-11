@@ -526,6 +526,9 @@ class AppDatabase extends _$AppDatabase {
           .go();
       await (delete(progressPhotos)..where((t) => t.userId.equals(userId)))
           .go();
+      await (delete(appMetadataEntries)
+            ..where((t) => t.key.equals('photo_cloud_backup:$userId')))
+          .go();
       await (delete(mealEntries)..where((t) => t.userId.equals(userId))).go();
       await (delete(mealSlots)..where((t) => t.userId.equals(userId))).go();
       await (delete(favoriteFoods)..where((t) => t.userId.equals(userId))).go();

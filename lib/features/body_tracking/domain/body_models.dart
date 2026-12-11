@@ -165,8 +165,7 @@ abstract final class MeasurementComparison {
             site: site,
             before: before.valuesCm[site],
             after: after.valuesCm[site],
-            delta:
-                before.valuesCm[site] != null && after.valuesCm[site] != null
+            delta: before.valuesCm[site] != null && after.valuesCm[site] != null
                 ? after.valuesCm[site]! - before.valuesCm[site]!
                 : null,
           ),

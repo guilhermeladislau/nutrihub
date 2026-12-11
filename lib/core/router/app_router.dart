@@ -5,6 +5,7 @@ import 'package:nutrihub/features/auth_privacy/presentation/controllers/auth_pri
 import 'package:nutrihub/features/auth_privacy/presentation/screens/auth_screen.dart';
 import 'package:nutrihub/features/auth_privacy/presentation/screens/consent_screen.dart';
 import 'package:nutrihub/features/auth_privacy/presentation/screens/privacy_settings_screen.dart';
+import 'package:nutrihub/features/body_tracking/presentation/screens/body_screen.dart';
 import 'package:nutrihub/features/food_catalog/presentation/screens/food_search_screen.dart';
 import 'package:nutrihub/features/foundation_home/presentation/screens/app_shell_screen.dart';
 import 'package:nutrihub/features/foundation_home/presentation/screens/foundation_home_screen.dart';
@@ -104,6 +105,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             VoiceConfirmScreen(review: state.extra! as VoiceReview),
       ),
       GoRoute(
+        path: '/ranks',
+        builder: (context, state) => const RanksShowcaseScreen(),
+      ),
+      GoRoute(
         path: '/log-food',
         builder: (context, state) {
           final params = state.uri.queryParameters;
@@ -149,8 +154,8 @@ final appRouterProvider = Provider<GoRouter>((ref) {
           StatefulShellBranch(
             routes: [
               GoRoute(
-                path: '/ranks',
-                builder: (context, state) => const RanksShowcaseScreen(),
+                path: '/body',
+                builder: (context, state) => const BodyScreen(),
               ),
             ],
           ),
