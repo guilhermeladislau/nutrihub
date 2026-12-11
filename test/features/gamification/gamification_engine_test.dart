@@ -157,6 +157,44 @@ void main() {
     );
   });
 
+  test(
+    'recuperacao ao abrir: registros anteriores ao motor rendem XP',
+    () async {
+      // Diario gravado por um barramento que o motor nao escuta.
+      final otherBus = DomainEventBus(database: db);
+      addTearDown(otherBus.dispose);
+      final offline = MealDiaryRepository(
+        db: db,
+        eventBus: otherBus,
+        clock: () => _now,
+      );
+      for (final slot in ['breakfast', 'lunch', 'dinner']) {
+        await offline.addItems(
+          userId: _user,
+          day: _now,
+          slotId: slotIds[slot]!,
+          items: const [_item],
+          source: EntrySource.search,
+        );
+      }
+      await pumpEventQueue();
+      expect(await repository.totalXp(_user), 0);
+
+      engine.catchUp(_user);
+      await engine.idle;
+      expect(
+        await ledgerTypes(),
+        containsAll(['meal_slot_logged', 'day_logged']),
+      );
+      final total = await repository.totalXp(_user);
+
+      // Idempotente.
+      engine.catchUp(_user);
+      await engine.idle;
+      expect(await repository.totalXp(_user), total);
+    },
+  );
+
   test('teto diario anti-spam', () async {
     final day = LocalDay.key(_now);
     final awards = [

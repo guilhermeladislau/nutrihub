@@ -47,14 +47,39 @@ final class GamificationRepository {
     return {for (final row in rows) row.read(t.localDate)!};
   }
 
+  /// Dias desde [fromKey] com refeicao ou pesagem (para a recuperacao).
+  Future<Set<String>> activeDaysSince(String userId, String fromKey) async {
+    final e = _db.mealEntries;
+    final w = _db.weightEntries;
+    final meals =
+        await (_db.selectOnly(e, distinct: true)
+              ..addColumns([e.localDate])
+              ..where(
+                e.userId.equals(userId) &
+                    e.localDate.isBiggerOrEqualValue(fromKey),
+              ))
+            .get();
+    final weights =
+        await (_db.selectOnly(w, distinct: true)
+              ..addColumns([w.localDate])
+              ..where(
+                w.userId.equals(userId) &
+                    w.localDate.isBiggerOrEqualValue(fromKey),
+              ))
+            .get();
+    return {
+      for (final row in meals) row.read(e.localDate)!,
+      for (final row in weights) row.read(w.localDate)!,
+    };
+  }
+
   Future<DaySnapshot> daySnapshot(String userId, DateTime day) async {
     final dayKey = LocalDay.key(day);
     final e = _db.mealEntries;
     final s = _db.mealSlots;
-    final rows =
-        await (_db.select(e).join([innerJoin(s, s.id.equalsExp(e.slotId))])
-              ..where(e.userId.equals(userId) & e.localDate.equals(dayKey)))
-            .get();
+    final rows = await (_db.select(e).join([
+      innerJoin(s, s.id.equalsExp(e.slotId)),
+    ])..where(e.userId.equals(userId) & e.localDate.equals(dayKey))).get();
     var kcal = 0.0;
     var protein = 0.0;
     var fiber = 0.0;
@@ -70,9 +95,10 @@ final class GamificationRepository {
     }
     final targets = (await _profiles.getTargetsValidAt(
       userId,
-      at: LocalDay.addDays(LocalDay.of(day), 1).subtract(
-        const Duration(seconds: 1),
-      ),
+      at: LocalDay.addDays(
+        LocalDay.of(day),
+        1,
+      ).subtract(const Duration(seconds: 1)),
     ))?.targets;
     final weighed =
         await (_db.select(_db.weightEntries)..where(
@@ -98,15 +124,18 @@ final class GamificationRepository {
     DateTime day, {
     Set<String>? loggedDays,
   }) async {
+    // Semana de segunda ate o proprio [day]: a conquista fica no dia em
+    // que aconteceu (importa na recuperacao de dias passados).
     final start = LocalDay.startOfWeek(day);
     final startKey = LocalDay.key(start);
-    final endKey = LocalDay.key(LocalDay.addDays(start, 6));
+    final endKey = LocalDay.key(day);
     bool inWeek(String key) =>
         key.compareTo(startKey) >= 0 && key.compareTo(endKey) <= 0;
     final logged = (loggedDays ?? await loggedDayKeys(userId)).where(inWeek);
 
     Future<int> countIn(TableInfo<Table, dynamic> table) async {
-      final userCol = table.columnsByName['user_id']! as GeneratedColumn<String>;
+      final userCol =
+          table.columnsByName['user_id']! as GeneratedColumn<String>;
       final dateCol =
           table.columnsByName['local_date']! as GeneratedColumn<String>;
       final count = countAll();
@@ -152,7 +181,8 @@ final class GamificationRepository {
           ..where((t) => t.userId.equals(userId))
           ..orderBy([
             (t) => OrderingTerm.desc(t.createdAt),
-            (t) => OrderingTerm.desc(t.id),
+            (t) => OrderingTerm.desc(t.localDate),
+            (t) => OrderingTerm.desc(t.xpAmount),
           ])
           ..limit(limit))
         .get();
@@ -244,9 +274,8 @@ final class GamificationRepository {
   }
 
   Future<UserRankRow?> getRank(String userId, String rankKey) {
-    return (_db.select(_db.userRanks)..where(
-          (t) => t.userId.equals(userId) & t.rankKey.equals(rankKey),
-        ))
+    return (_db.select(_db.userRanks)
+          ..where((t) => t.userId.equals(userId) & t.rankKey.equals(rankKey)))
         .getSingleOrNull();
   }
 

@@ -51,6 +51,8 @@ class BodyScreen extends ConsumerWidget {
       ),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('body_add_weight_fab'),
+        // As abas ficam vivas no shell: tags unicas evitam conflito de Hero.
+        heroTag: 'body_add_weight_fab',
         onPressed: () => unawaited(
           showWeightEntrySheet(context, lastWeight: body.latestWeightKg),
         ),

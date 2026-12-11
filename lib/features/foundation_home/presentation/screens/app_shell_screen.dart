@@ -2,6 +2,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nutrihub/core/theme/app_colors.dart';
 import 'package:nutrihub/core/theme/app_theme.dart';
+import 'package:nutrihub/features/gamification/presentation/widgets/xp_celebration.dart';
 import 'package:nutrihub/shared/widgets/concourse_panel.dart';
 
 /// Shell adaptativo com barra inferior (<720px) e rail lateral (>=720px).
@@ -149,7 +150,15 @@ class AppShellScreen extends StatelessWidget {
                   thickness: 1,
                   color: tokens.ruleColor,
                 ),
-                Expanded(child: navigationShell),
+                Expanded(
+                  child: Column(
+                    children: [
+                      Expanded(child: navigationShell),
+                      // Ganho de XP (Modulo 6) no rodape do conteudo.
+                      const XpGainBanner(),
+                    ],
+                  ),
+                ),
               ],
             ),
           );
@@ -157,41 +166,48 @@ class AppShellScreen extends StatelessWidget {
 
         return Scaffold(
           body: navigationShell,
-          bottomNavigationBar: Container(
-            decoration: BoxDecoration(
-              border: Border(top: BorderSide(color: tokens.ruleColor)),
-            ),
-            child: NavigationBar(
-              selectedIndex: navigationShell.currentIndex,
-              onDestinationSelected: _onSelect,
-              destinations: const [
-                NavigationDestination(
-                  icon: Icon(Icons.grid_view_outlined),
-                  selectedIcon: Icon(Icons.grid_view_rounded),
-                  label: 'Hoje',
+          bottomNavigationBar: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              // Ganho de XP (Modulo 6) logo acima da barra.
+              const XpGainBanner(),
+              Container(
+                decoration: BoxDecoration(
+                  border: Border(top: BorderSide(color: tokens.ruleColor)),
                 ),
-                NavigationDestination(
-                  icon: Icon(Icons.restaurant_menu_outlined),
-                  selectedIcon: Icon(Icons.restaurant_menu_rounded),
-                  label: 'Diário',
+                child: NavigationBar(
+                  selectedIndex: navigationShell.currentIndex,
+                  onDestinationSelected: _onSelect,
+                  destinations: const [
+                    NavigationDestination(
+                      icon: Icon(Icons.grid_view_outlined),
+                      selectedIcon: Icon(Icons.grid_view_rounded),
+                      label: 'Hoje',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.restaurant_menu_outlined),
+                      selectedIcon: Icon(Icons.restaurant_menu_rounded),
+                      label: 'Diário',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.flag_outlined),
+                      selectedIcon: Icon(Icons.flag_rounded),
+                      label: 'Metas',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.monitor_weight_outlined),
+                      selectedIcon: Icon(Icons.monitor_weight_rounded),
+                      label: 'Corpo',
+                    ),
+                    NavigationDestination(
+                      icon: Icon(Icons.shield_outlined),
+                      selectedIcon: Icon(Icons.shield_rounded),
+                      label: 'Privacidade',
+                    ),
+                  ],
                 ),
-                NavigationDestination(
-                  icon: Icon(Icons.flag_outlined),
-                  selectedIcon: Icon(Icons.flag_rounded),
-                  label: 'Metas',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.monitor_weight_outlined),
-                  selectedIcon: Icon(Icons.monitor_weight_rounded),
-                  label: 'Corpo',
-                ),
-                NavigationDestination(
-                  icon: Icon(Icons.shield_outlined),
-                  selectedIcon: Icon(Icons.shield_rounded),
-                  label: 'Privacidade',
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         );
       },

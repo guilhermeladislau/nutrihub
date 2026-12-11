@@ -146,6 +146,8 @@ class _DiaryScreenState extends ConsumerState<DiaryScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         key: const Key('diary_add_fab'),
+        // As abas ficam vivas no shell: tags unicas evitam conflito de Hero.
+        heroTag: 'diary_add_fab',
         onPressed: () => unawaited(openAddFood(context, day: selected)),
         icon: const Icon(Icons.add_rounded),
         label: const Text('Adicionar'),

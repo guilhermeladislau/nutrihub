@@ -14,6 +14,7 @@ import 'package:nutrihub/features/food_catalog/data/open_food_facts_client.dart'
 import 'package:nutrihub/features/meal_diary/presentation/controllers/diary_providers.dart';
 
 import '../../helpers/food_catalog_helpers.dart';
+import '../../helpers/gamification_helpers.dart';
 import '../../helpers/onboarding_helpers.dart';
 
 final _now = DateTime(2026, 12, 10, 12, 30);
@@ -73,6 +74,7 @@ Future<void> _searchAndAdd(
 Future<void> _saveTray(WidgetTester tester) async {
   await tester.tap(find.byKey(const Key('diary_tray_save_button')));
   await tester.pumpAndSettle();
+  await dismissCelebrations(tester);
 }
 
 void main() {

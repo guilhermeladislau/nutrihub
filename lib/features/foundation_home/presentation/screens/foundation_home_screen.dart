@@ -13,10 +13,11 @@ import 'package:nutrihub/features/foundation_home/presentation/controllers/diagn
 import 'package:nutrihub/features/foundation_home/presentation/widgets/calorie_ring_panel.dart';
 import 'package:nutrihub/features/foundation_home/presentation/widgets/period_summary_panel.dart';
 import 'package:nutrihub/features/foundation_home/presentation/widgets/today_meals_panel.dart';
+import 'package:nutrihub/features/gamification/presentation/controllers/gamification_providers.dart';
+import 'package:nutrihub/features/gamification/presentation/widgets/gamification_panel.dart';
 import 'package:nutrihub/features/meal_diary/presentation/controllers/diary_providers.dart';
 import 'package:nutrihub/features/profile_goals/domain/nutrition_targets.dart';
 import 'package:nutrihub/features/profile_goals/presentation/controllers/profile_goals_controller.dart';
-import 'package:nutrihub/shared/formatting/number_format.dart';
 import 'package:nutrihub/shared/time/local_day.dart';
 import 'package:nutrihub/shared/widgets/concourse_panel.dart';
 import 'package:nutrihub/shared/widgets/rank_badge.dart';
@@ -47,22 +48,21 @@ class FoundationHomeScreen extends ConsumerWidget {
     final today = LocalDay.of(ref.watch(diaryClockProvider)());
     final dayTotals = ref.watch(dayTotalsProvider(LocalDay.key(today))).value;
     final consumed = dayTotals?.nutrients;
-    final kcal = consumed?.kcal.round() ?? 0;
     final proteinG = consumed?.proteinG.round() ?? 0;
     final carbsG = consumed?.carbsG.round() ?? 0;
     final fatG = consumed?.fatG.round() ?? 0;
     final fiberG = consumed?.fiberG.round() ?? 0;
     final entryCount = dayTotals?.entryCount ?? 0;
 
-    // Placeholder ate o motor de gamificacao (Modulo 6).
-    final rankScore = (300 + entryCount * 18).clamp(1, 1000);
-    final rankPosition = RankPosition.fromScore(rankScore);
+    // Rank de Constancia real (Modulo 6).
+    final rankPosition =
+        ref.watch(gamificationSummaryProvider).value?.rank ??
+        RankPosition.fromScore(1);
 
     // Metas vigentes do perfil (Modulo 1); referencia neutra so como fallback.
     final activeTargets = ref.watch(activeTargetsProvider).value;
     final targets = activeTargets?.targets ?? _referenceTargets;
     final targetPrefix = activeTargets == null ? 'Ref.' : 'Meta';
-    final remainingKcal = (targets.kcal - kcal).clamp(0, targets.kcal);
 
     double ratio(int value, int target) => target <= 0 ? 0 : value / target;
 
@@ -164,54 +164,21 @@ class FoundationHomeScreen extends ConsumerWidget {
 
     final periodPanel = PeriodSummaryPanel(today: today, targets: targets);
 
-    final consistencySummaryPanel = ConcoursePanel(
-      padding: const EdgeInsets.all(14),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ConcourseSectionHeader(
-            title: 'Constância',
-            trailing: RankBadge(
-              tier: rankPosition.tier,
-              subdivision: rankPosition.subdivision,
-              score: rankPosition.score,
-              compact: true,
-            ),
-          ),
-          const SizedBox(height: 6),
-          _SummaryMetricLine(
-            label: 'Energia ainda disponível na meta de hoje',
-            value: '${formatThousandsPtBr(remainingKcal)} kcal',
-            valueColor: tokens.signalEmerald,
-          ),
-          Divider(height: 1, thickness: 1, color: tokens.ruleColor),
-          _SummaryMetricLine(
-            label: 'Progresso no nível ${rankPosition.displayLabel}',
-            value: '${(rankPosition.progressInTier * 100).round()}%',
-            valueColor: colorScheme.primary,
-          ),
-          Divider(height: 1, thickness: 1, color: tokens.ruleColor),
-          _SummaryMetricLine(
-            label: 'Itens registrados hoje',
-            value: '$entryCount',
-            valueColor: colorScheme.onSurface,
-          ),
-          const SizedBox(height: 6),
-          OutlinedButton.icon(
-            key: const Key('open_food_catalog_button'),
-            onPressed: () => unawaited(context.push('/foods')),
-            icon: const Icon(Icons.menu_book_rounded),
-            label: const Text('Catálogo de alimentos (TACO)'),
-          ),
-          const SizedBox(height: 6),
-          OutlinedButton.icon(
-            key: const Key('open_ranks_button'),
-            onPressed: () => unawaited(context.push('/ranks')),
-            icon: const Icon(Icons.military_tech_rounded),
-            label: const Text('Os 9 ranks'),
-          ),
-        ],
-      ),
+    final consistencySummaryPanel = GamificationPanel(
+      footer: [
+        OutlinedButton.icon(
+          key: const Key('open_food_catalog_button'),
+          onPressed: () => unawaited(context.push('/foods')),
+          icon: const Icon(Icons.menu_book_rounded),
+          label: const Text('Catálogo de alimentos (TACO)'),
+        ),
+        OutlinedButton.icon(
+          key: const Key('open_ranks_button'),
+          onPressed: () => unawaited(context.push('/ranks')),
+          icon: const Icon(Icons.military_tech_rounded),
+          label: const Text('Os 9 ranks'),
+        ),
+      ],
     );
 
     final diagnosticsDrawer = ConcoursePanel(
@@ -493,47 +460,6 @@ class FoundationHomeScreen extends ConsumerWidget {
             ),
           );
         },
-      ),
-    );
-  }
-}
-
-class _SummaryMetricLine extends StatelessWidget {
-  const _SummaryMetricLine({
-    required this.label,
-    required this.value,
-    required this.valueColor,
-  });
-
-  final String label;
-  final String value;
-  final Color valueColor;
-
-  @override
-  Widget build(BuildContext context) {
-    final colorScheme = Theme.of(context).colorScheme;
-
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 9),
-      child: Row(
-        children: [
-          Expanded(
-            child: Text(
-              label,
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: colorScheme.onSurfaceVariant),
-            ),
-          ),
-          const SizedBox(width: 12),
-          Text(
-            value,
-            style: AppTextStyles.condensedHeader(
-              context,
-              fontSize: 15,
-              color: valueColor,
-            ),
-          ),
-        ],
       ),
     );
   }

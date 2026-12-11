@@ -10,6 +10,7 @@ import 'package:nutrihub/features/food_catalog/presentation/screens/food_search_
 import 'package:nutrihub/features/foundation_home/presentation/screens/app_shell_screen.dart';
 import 'package:nutrihub/features/foundation_home/presentation/screens/foundation_home_screen.dart';
 import 'package:nutrihub/features/foundation_home/presentation/screens/ranks_showcase_screen.dart';
+import 'package:nutrihub/features/gamification/presentation/screens/progress_screen.dart';
 import 'package:nutrihub/features/meal_diary/presentation/screens/add_food_screen.dart';
 import 'package:nutrihub/features/meal_diary/presentation/screens/diary_screen.dart';
 import 'package:nutrihub/features/profile_goals/presentation/controllers/profile_goals_controller.dart';
@@ -103,6 +104,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
             state.extra is VoiceReview ? null : '/diary',
         builder: (context, state) =>
             VoiceConfirmScreen(review: state.extra! as VoiceReview),
+      ),
+      GoRoute(
+        path: '/progress',
+        builder: (context, state) => const ProgressScreen(),
       ),
       GoRoute(
         path: '/ranks',

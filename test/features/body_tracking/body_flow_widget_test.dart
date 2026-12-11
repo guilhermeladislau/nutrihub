@@ -15,6 +15,7 @@ import 'package:nutrihub/features/meal_diary/presentation/controllers/diary_prov
 import 'package:nutrihub/shared/widgets/split_flap_metric_board.dart';
 
 import '../../helpers/food_catalog_helpers.dart';
+import '../../helpers/gamification_helpers.dart';
 import '../../helpers/onboarding_helpers.dart';
 
 /// PNG 1x1 valido.
@@ -50,10 +51,12 @@ Future<void> _tapVisible(WidgetTester tester, String key) async {
   await tester.pumpAndSettle();
 }
 
-/// O aviso de confirmacao fica 4 s sobre o FAB; espera sumir.
+/// O aviso de confirmacao fica 4 s sobre o FAB; espera sumir e fecha a
+/// comemoracao de nivel (Modulo 6) se houver.
 Future<void> _waitSnackBar(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 5));
   await tester.pumpAndSettle();
+  await dismissCelebrations(tester);
 }
 
 Future<void> _logWeight(WidgetTester tester, int daysAgo, String kg) async {
@@ -81,6 +84,7 @@ Future<void> _logMeasurements(
   }
   await tester.tap(find.byKey(const Key('measurements_save_button')));
   await tester.pumpAndSettle();
+  await dismissCelebrations(tester);
 }
 
 Future<void> _addFrontPhoto(WidgetTester tester) async {
@@ -93,6 +97,7 @@ Future<void> _addFrontPhoto(WidgetTester tester) async {
   await tester.pump();
   await tester.tap(find.byKey(const Key('photo_from_gallery')));
   await tester.pumpAndSettle();
+  await dismissCelebrations(tester);
 }
 
 void main() {

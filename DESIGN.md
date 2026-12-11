@@ -248,6 +248,12 @@ Every component inherits `ConcourseThemeTokens` via `ThemeExtension` and exposes
 - **Measurements:** two date dropdowns (antes → depois) and rows of site · before · after · delta in tabular figures; deltas in `signalCyan` (direction is information, not judgement).
 - **Photos:** horizontal strip of `88px` thumbnails (pose + date), pose-guide sheet (segmented Frente/Perfil/Costas + framing tips) before the camera/gallery, and a full-screen before/after with matching pose and per-side date dropdowns.
 
+### Gamification (`GamificationPanel`, `XpGainBanner`, `ProgressScreen`)
+- **Home panel (Constância):** compact `RankBadge` in the header; `NÍVEL` + tabular level and `x/y XP`, an `8px` rounded `primary` bar on `recessedCell`; streak row with an amber flame, tabular day count, one-line hint and two shield glyphs (`signalCyan` filled = available, outlined = empty); `DESAFIOS DE HOJE n/3` with check rows (emerald check when done, thin progress bar while partial, `+20` in tabular figures).
+- **XP banner:** slides in above the bottom bar (or at the foot of the content on rail layouts) for ~4 s: emerald lamp, `+N XP` in `primary` tabular figures, one-line reason, `NÍV. N`, and a `6px` bar animating from the previous to the new progress (from 0 after a level-up). Tap opens `/progress`. Light haptic on gain.
+- **Celebrations:** level-up and rank-up are modal dialogs with a condensed uppercase kicker, a large `SplitFlapCell` (level) or `RankBadge` (rank) scaling in with `easeOutBack`, one supportive sentence and a single `Continuar` button; heavy haptic. Reduce-motion skips the scale.
+- **Copy rule:** progress language only — never shame for missed days or eating; shields and the golden rule are explained in plain pt-BR.
+
 ### Split-Flap Metric Board (`SplitFlapMetricBoard` & `SplitFlapCell`)
 - **Behavior:** Displays fixed tabular columns (`INDICADOR`, `REGISTRO`, `REFERÊNCIA`). Each `SplitFlapCell` renders a two-half tonal split (`#191D23` over `#0E1115` in dark mode; `#ECEAE2` over `#DDDAD0` in light mode) separated by a `1.5px` horizontal center hinge line (`#060708` / `#8C877A`) and side hinge notches, animating numeric transitions over `180ms` (`Curves.easeOutCubic` + shallow X-axis tilt) and falling back cleanly when reduced motion is active.
 - **Dual-Track Macro Progress:** Tracks calories, protein, carbs, and dual-bar fat + fiber progress side-by-side without red punitive alerts.

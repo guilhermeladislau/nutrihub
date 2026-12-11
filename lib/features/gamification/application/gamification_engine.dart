@@ -8,6 +8,7 @@ import 'package:nutrihub/core/theme/rank_tiers.dart';
 import 'package:nutrihub/features/gamification/data/gamification_repository.dart';
 import 'package:nutrihub/features/gamification/domain/gamification_models.dart';
 import 'package:nutrihub/features/meal_diary/presentation/controllers/diary_providers.dart';
+import 'package:nutrihub/features/profile_goals/presentation/controllers/profile_goals_controller.dart';
 import 'package:nutrihub/shared/time/local_day.dart';
 
 /// Resultado de uma avaliacao que rendeu algo (para a comemoracao).
@@ -97,6 +98,29 @@ final class GamificationEngine {
     });
   }
 
+  /// Recuperacao ao abrir a sessao: reavalia os ultimos dias com dados
+  /// (registros anteriores ao motor ou vindos de outro aparelho).
+  void catchUp(String userId) {
+    _queue = _queue.then((_) async {
+      try {
+        final today = LocalDay.of(_clock());
+        final from = LocalDay.key(
+          LocalDay.addDays(today, -XpRules.retroactiveDays),
+        );
+        final days = (await _repository.activeDaysSince(userId, from)).toList()
+          ..sort();
+        for (final day in days) {
+          final update = await evaluate(userId, LocalDay.parse(day));
+          if (update != null && !_updates.isClosed) {
+            _updates.add(update);
+          }
+        }
+      } on Object catch (error, stack) {
+        debugPrint('Gamificacao: falha na recuperacao: $error\n$stack');
+      }
+    });
+  }
+
   /// Reavalia [day] e a sequencia; grava o XP novo e o rank.
   Future<GamificationUpdate?> evaluate(String userId, DateTime day) async {
     final today = LocalDay.of(_clock());
@@ -155,6 +179,11 @@ final gamificationEngineProvider = Provider<GamificationEngine>((ref) {
     clock: ref.watch(diaryClockProvider),
   );
   ref.onDispose(() => unawaited(engine.dispose()));
+  ref.listen<String?>(sessionUserIdProvider, (previous, next) {
+    if (next != null && next != previous) {
+      engine.catchUp(next);
+    }
+  }, fireImmediately: true);
   return engine;
 });
 
