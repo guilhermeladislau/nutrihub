@@ -6,9 +6,11 @@ import 'package:nutrihub/core/database/app_database.dart';
 import 'package:path/path.dart' as p;
 import 'package:sqlite3/sqlite3.dart';
 
+import '../../helpers/schema_downgrade.dart';
+
 void main() {
   test(
-    'migracao v1 -> v2 cria tabelas do Modulo 1 preservando dados antigos',
+    'migracao v1 -> atual cria tabelas do Modulo 1 preservando dados antigos',
     () async {
       final dir = Directory.systemTemp.createTempSync('nutrihub_migration_');
       addTearDown(() => dir.deleteSync(recursive: true));
@@ -23,8 +25,10 @@ void main() {
       );
       await current.close();
 
-      // 2. Rebaixa o arquivo para o formato exato da v1 (sem tabelas do M1).
+      // 2. Rebaixa o arquivo para o formato exato da v1 (sem tabelas do M1
+      // e do M2).
       final raw = sqlite3.open(file.path);
+      dropModule2Tables(raw);
       raw.execute('DROP TABLE nutrition_targets_history;');
       raw.execute('DROP TABLE user_profiles;');
       raw.execute('PRAGMA user_version = 1;');
@@ -45,7 +49,7 @@ void main() {
       final version = await upgraded
           .customSelect('PRAGMA user_version;')
           .getSingle();
-      expect(version.data.values.first, 2);
+      expect(version.data.values.first, upgraded.schemaVersion);
 
       final index = await upgraded
           .customSelect(

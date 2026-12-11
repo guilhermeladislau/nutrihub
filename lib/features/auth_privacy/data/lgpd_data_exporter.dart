@@ -85,12 +85,17 @@ final class LgpdDataExporter {
           ..where((t) => t.userId.equals(userId))
           ..orderBy([(t) => OrderingTerm.desc(t.validFrom)]))
         .get();
+    final foodUsage = await (_db.select(_db.foodUsageStats)
+          ..where((t) => t.userId.equals(userId))
+          ..orderBy([(t) => OrderingTerm.desc(t.usageCount)]))
+        .get();
 
     final exportedAt = DateTime.now().toUtc();
     final totalRecords =
         1 +
         (profile == null ? 0 : 1) +
         targetsHistory.length +
+        foodUsage.length +
         consents.length +
         entries.length +
         events.length +
@@ -102,6 +107,7 @@ final class LgpdDataExporter {
         user: user,
         profile: profile,
         targetsHistory: targetsHistory,
+        foodUsage: foodUsage,
         consents: consents,
         entries: entries,
         events: events,
@@ -111,6 +117,7 @@ final class LgpdDataExporter {
         user: user,
         profile: profile,
         targetsHistory: targetsHistory,
+        foodUsage: foodUsage,
         consents: consents,
         entries: entries,
         events: events,
@@ -153,13 +160,14 @@ final class LgpdDataExporter {
     required LocalUser user,
     required UserProfileRow? profile,
     required List<NutritionTargetsRow> targetsHistory,
+    required List<FoodUsageRow> foodUsage,
     required List<PrivacyConsent> consents,
     required List<DiagnosticEntry> entries,
     required List<DomainEventRecord> events,
     required List<SyncOutboxEntry> outbox,
   }) {
     final payload = <String, Object?>{
-      'schema_version': '1.1.0',
+      'schema_version': '1.2.0',
       'exported_at': exportedAt.toIso8601String(),
       'user': {
         'id': user.id,
@@ -171,6 +179,14 @@ final class LgpdDataExporter {
       'user_profile': profile == null ? null : _profileJson(profile),
       'nutrition_targets_history': [
         for (final row in targetsHistory) _targetsJson(row),
+      ],
+      'food_usage': [
+        for (final row in foodUsage)
+          {
+            'food_id': row.foodId,
+            'usage_count': row.usageCount,
+            'last_used_at': row.lastUsedAt.toIso8601String(),
+          },
       ],
       'privacy_consents': [
         for (final consent in consents)
@@ -228,6 +244,7 @@ final class LgpdDataExporter {
     required LocalUser user,
     required UserProfileRow? profile,
     required List<NutritionTargetsRow> targetsHistory,
+    required List<FoodUsageRow> foodUsage,
     required List<PrivacyConsent> consents,
     required List<DiagnosticEntry> entries,
     required List<DomainEventRecord> events,
@@ -266,6 +283,18 @@ final class LgpdDataExporter {
           row.validFrom.toIso8601String(),
           '${row.kcal} kcal (${row.source})',
           jsonEncode(_targetsJson(row)),
+        ]),
+      );
+    }
+
+    for (final row in foodUsage) {
+      buffer.writeln(
+        _csvRow([
+          'food_usage',
+          row.foodId,
+          row.lastUsedAt.toIso8601String(),
+          '${row.usageCount} registros',
+          jsonEncode({'usage_count': row.usageCount}),
         ]),
       );
     }

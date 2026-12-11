@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:drift/drift.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:nutrihub/core/database/connection/database_connection.dart';
+import 'package:nutrihub/core/database/tables/food_catalog_tables.dart';
 import 'package:nutrihub/core/database/tables/foundation_tables.dart';
 import 'package:nutrihub/core/ids/id_generator.dart';
 
@@ -37,6 +38,10 @@ final class OutboxSummary {
     DiagnosticEntries,
     UserProfiles,
     NutritionTargetsHistory,
+    Foods,
+    FoodPortions,
+    FoodUsageStats,
+    AppMetadataEntries,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -57,7 +62,7 @@ class AppDatabase extends _$AppDatabase {
   IdGenerator get idGenerator => _idGenerator;
 
   @override
-  int get schemaVersion => 2;
+  int get schemaVersion => 3;
 
   @override
   MigrationStrategy get migration {
@@ -66,6 +71,7 @@ class AppDatabase extends _$AppDatabase {
         await m.createAll();
         await _createFtsAndIndexes();
         await _createModule1Indexes();
+        await _createFoodCatalogFtsAndIndexes();
       },
       onUpgrade: (Migrator m, int from, int to) async {
         if (from < 2) {
@@ -73,6 +79,14 @@ class AppDatabase extends _$AppDatabase {
           await m.createTable(userProfiles);
           await m.createTable(nutritionTargetsHistory);
           await _createModule1Indexes();
+        }
+        if (from < 3) {
+          // Modulo 2: catalogo TACO + medidas caseiras + uso pessoal + FTS5.
+          await m.createTable(foods);
+          await m.createTable(foodPortions);
+          await m.createTable(foodUsageStats);
+          await m.createTable(appMetadataEntries);
+          await _createFoodCatalogFtsAndIndexes();
         }
       },
       beforeOpen: (OpeningDetails details) async {
@@ -138,6 +152,59 @@ class AppDatabase extends _$AppDatabase {
     await customStatement(
       'CREATE INDEX IF NOT EXISTS idx_nutrition_targets_user_valid '
       'ON nutrition_targets_history (user_id, valid_from DESC);',
+    );
+  }
+
+  /// Indice FTS5 do catalogo de alimentos sem diacriticos (`pao queijo` ->
+  /// `Pão de queijo`), mantido por triggers em `foods`.
+  Future<void> _createFoodCatalogFtsAndIndexes() async {
+    await customStatement('''
+      CREATE VIRTUAL TABLE IF NOT EXISTS foods_fts USING fts5(
+        food_id UNINDEXED,
+        display_name,
+        name,
+        keywords,
+        brand,
+        tokenize='unicode61 remove_diacritics 2'
+      );
+    ''');
+
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS foods_fts_ai
+      AFTER INSERT ON foods BEGIN
+        INSERT INTO foods_fts(food_id, display_name, name, keywords, brand)
+        VALUES (new.id, new.display_name, new.name, new.keywords,
+                COALESCE(new.brand, ''));
+      END;
+    ''');
+
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS foods_fts_au
+      AFTER UPDATE ON foods BEGIN
+        DELETE FROM foods_fts WHERE food_id = old.id;
+        INSERT INTO foods_fts(food_id, display_name, name, keywords, brand)
+        VALUES (new.id, new.display_name, new.name, new.keywords,
+                COALESCE(new.brand, ''));
+      END;
+    ''');
+
+    await customStatement('''
+      CREATE TRIGGER IF NOT EXISTS foods_fts_ad
+      AFTER DELETE ON foods BEGIN
+        DELETE FROM foods_fts WHERE food_id = old.id;
+      END;
+    ''');
+
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_food_portions_food '
+      'ON food_portions (food_id, sort_order);',
+    );
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_foods_barcode ON foods (barcode);',
+    );
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_food_usage_user '
+      'ON food_usage (user_id, usage_count DESC);',
     );
   }
 
@@ -389,6 +456,8 @@ class AppDatabase extends _$AppDatabase {
   /// Apaga integralmente todos os dados do usuario em transacao atomica (LGPD).
   Future<void> purgeAllUserData(String userId) {
     return transaction(() async {
+      await (delete(foodUsageStats)..where((t) => t.userId.equals(userId))).go();
+      await (delete(foods)..where((t) => t.userId.equals(userId))).go();
       await (delete(nutritionTargetsHistory)
             ..where((t) => t.userId.equals(userId)))
           .go();

@@ -26,7 +26,7 @@ RAW = ROOT / "tool" / "food_data" / "raw"
 OUTPUT = ROOT / "assets" / "data" / "food_catalog.json"
 
 # Incrementar sempre que o conteudo gerado mudar: o app reimporta o catalogo.
-CATALOG_VERSION = "taco4-2011+nh1"
+CATALOG_VERSION = "taco4-2011+nh2"
 
 CITATION = (
     "TACO - Tabela Brasileira de Composição de Alimentos, 4ª edição revisada e "
@@ -157,6 +157,25 @@ DISPLAY_OVERRIDES: dict[int, str] = {
     588: "Castanha de caju torrada",
     589: "Castanha-do-pará",
 }
+
+# ---------------------------------------------------------------------------
+# Popularidade (prior de ranking da busca): 3 = basicos do dia a dia
+# brasileiro, 2 = comuns, 1 = demais nomes curados acima, 0 = resto,
+# -1 = versao crua quando existe versao preparada do mesmo alimento.
+# ---------------------------------------------------------------------------
+STAPLES: set[int] = {
+    3, 53, 140, 182, 410, 471, 488, 490, 551, 533, 561, 168, 129, 91, 88,
+    326, 222, 214, 463, 461, 7, 448, 494, 261, 157, 78,
+}
+COMMON: set[int] = {
+    1, 52, 54, 63, 179, 178, 225, 226, 235, 236, 239, 567, 577, 377, 370,
+    358, 383, 396, 408, 413, 317, 301, 489, 487, 486, 457, 459, 462, 464,
+    467, 468, 469, 507, 492, 260, 272, 110, 109, 100, 115, 116, 152, 132,
+    93, 140, 131, 122, 586, 558, 584, 582, 480, 481, 478, 540, 537, 538,
+    539, 527, 526, 542, 549, 547, 545, 541, 555, 556, 530, 386, 56, 58,
+    163, 164, 169, 207, 208, 216, 221, 228, 231, 232, 237, 251, 256,
+}
+COOKED_HINTS = ("cozid", "grelhad", "assad", "frit", "refogad")
 
 # ---------------------------------------------------------------------------
 # Palavras-chave regionais: todos os trechos (minusculos) precisam aparecer no
@@ -468,8 +487,16 @@ def build() -> dict:
             "is_liquid": liquid,
             "portions": portions,
         }
+        food["popularity"] = (
+            3 if taco_id in STAPLES
+            else 2 if taco_id in COMMON
+            else 1 if taco_id in DISPLAY_OVERRIDES
+            else 0
+        )
         foods.append(food)
         by_taco_id[taco_id] = food
+
+    apply_raw_penalty(foods)
 
     foods.extend(nutrihub_preparations(by_taco_id))
     foods.extend(usda_references())
@@ -478,6 +505,30 @@ def build() -> dict:
         "citation": CITATION,
         "foods": foods,
     }
+
+
+def base_key(name: str) -> str:
+    parts = [p.strip().lower() for p in name.split(",")]
+    kept = [
+        p for p in parts
+        if p not in ("cru", "crua", "cruas", "crus")
+        and not any(p.startswith(h) for h in COOKED_HINTS)
+    ]
+    return ",".join(kept)
+
+
+def apply_raw_penalty(foods: list[dict]) -> None:
+    """Cru perde para cozido/grelhado quando ambos existem (arroz, feijao...)."""
+    prepared = {
+        base_key(f["name"])
+        for f in foods
+        if any(h in f["name"].lower() for h in COOKED_HINTS)
+    }
+    for food in foods:
+        words = {p.strip().lower() for p in food["name"].split(",")}
+        is_raw = bool(words & {"cru", "crua", "cruas", "crus"})
+        if is_raw and base_key(food["name"]) in prepared and food["popularity"] <= 0:
+            food["popularity"] = -1
 
 
 def blend(parts: list[tuple[dict, float]]) -> dict:
@@ -502,7 +553,8 @@ def nutrihub_preparations(by_taco_id: dict[int, dict]) -> list[dict]:
             "category": "Alimentos preparados",
             **values,
             "micronutrients": {},
-            "keywords": "prato feito pf rice beans",
+            "keywords": "prato feito pf",
+            "popularity": 2,
             "is_liquid": False,
             "portions": [
                 {"key": "grama", "label": "grama", "grams": 1.0, "default": True},
@@ -542,6 +594,7 @@ def usda_references() -> list[dict]:
             "sodium_mg": 43.0,
             "micronutrients": {"calcium_mg": 113.0, "cholesterol_mg": 10.0},
             "keywords": "leite de vaca leite inteiro",
+            "popularity": 3,
             "is_liquid": True,
             "portions": milk_portions,
         },
@@ -559,6 +612,7 @@ def usda_references() -> list[dict]:
             "sodium_mg": 42.0,
             "micronutrients": {"calcium_mg": 122.0, "cholesterol_mg": 2.0},
             "keywords": "leite de vaca leite magro",
+            "popularity": 2,
             "is_liquid": True,
             "portions": milk_portions,
         },
