@@ -19,7 +19,7 @@ class ConsentScreen extends ConsumerStatefulWidget {
 class _ConsentScreenState extends ConsumerState<ConsentScreen> {
   bool _healthDataConsent = false;
   bool _clinicalDisclaimerAck = false;
-  bool _aiEphemeralConsent = true;
+  bool _aiEphemeralConsent = false;
 
   Future<void> _acceptConsent() async {
     await ref
