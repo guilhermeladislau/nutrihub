@@ -129,6 +129,17 @@ final class LgpdDataExporter {
     final ranks = await (_db.select(
       _db.userRanks,
     )..where((t) => t.userId.equals(userId))).get();
+    final customFoods =
+        await (_db.select(_db.foods)
+              ..where((t) => t.userId.equals(userId))
+              ..orderBy([(t) => OrderingTerm.asc(t.createdAt)]))
+            .get();
+    final customPortions = customFoods.isEmpty
+        ? const <FoodPortionRow>[]
+        : await (_db.select(_db.foodPortions)..where(
+                (t) => t.foodId.isIn(customFoods.map((f) => f.id).toList()),
+              ))
+              .get();
     final diary = _DiaryExport(
       slots: mealSlots,
       entries: mealEntries,
@@ -140,6 +151,8 @@ final class LgpdDataExporter {
       photos: photos,
       xpLedger: xpLedger,
       ranks: ranks,
+      customFoods: customFoods,
+      customPortions: customPortions,
     );
 
     final exportedAt = DateTime.now().toUtc();
@@ -223,7 +236,7 @@ final class LgpdDataExporter {
     required List<SyncOutboxEntry> outbox,
   }) {
     final payload = <String, Object?>{
-      'schema_version': '1.6.0',
+      'schema_version': '1.7.0',
       'exported_at': exportedAt.toIso8601String(),
       'user': {
         'id': user.id,
@@ -310,6 +323,30 @@ final class LgpdDataExporter {
             'rank_key': row.rankKey,
             'score': row.score,
             'best_score': row.bestScore,
+            'updated_at': row.updatedAt.toUtc().toIso8601String(),
+          },
+      ],
+      'custom_foods': [
+        for (final row in diary.customFoods)
+          {
+            'id': row.id,
+            'name': row.displayName,
+            'brand': row.brand,
+            'barcode': row.barcode,
+            'is_liquid': row.isLiquid,
+            'kcal_100g': row.kcal,
+            'protein_g_100g': row.proteinG,
+            'carbs_g_100g': row.carbsG,
+            'fat_g_100g': row.fatG,
+            'fiber_g_100g': row.fiberG,
+            'sodium_mg_100g': row.sodiumMg,
+            'micronutrients': jsonDecode(row.micronutrientsJson),
+            'portions': [
+              for (final p in diary.customPortions)
+                if (p.foodId == row.id)
+                  {'unit_key': p.unitKey, 'label': p.label, 'grams': p.grams},
+            ],
+            'created_at': row.createdAt.toUtc().toIso8601String(),
             'updated_at': row.updatedAt.toUtc().toIso8601String(),
           },
       ],
@@ -541,6 +578,25 @@ final class LgpdDataExporter {
       );
     }
 
+    for (final row in diary.customFoods) {
+      buffer.writeln(
+        _csvRow([
+          'custom_food',
+          row.id,
+          row.updatedAt.toUtc().toIso8601String(),
+          row.displayName,
+          jsonEncode({
+            'brand': row.brand,
+            'kcal_100g': row.kcal,
+            'protein_g_100g': row.proteinG,
+            'carbs_g_100g': row.carbsG,
+            'fat_g_100g': row.fatG,
+            'fiber_g_100g': row.fiberG,
+          }),
+        ]),
+      );
+    }
+
     for (final row in diary.voiceAliases) {
       buffer.writeln(
         _csvRow([
@@ -731,6 +787,8 @@ final class _DiaryExport {
     required this.photos,
     required this.xpLedger,
     required this.ranks,
+    required this.customFoods,
+    required this.customPortions,
   });
 
   final List<MealSlotRow> slots;
@@ -743,6 +801,8 @@ final class _DiaryExport {
   final List<ProgressPhotoRow> photos;
   final List<XpLedgerRow> xpLedger;
   final List<UserRankRow> ranks;
+  final List<FoodRow> customFoods;
+  final List<FoodPortionRow> customPortions;
 
   int get recordCount =>
       slots.length +
@@ -754,7 +814,8 @@ final class _DiaryExport {
       measurements.length +
       photos.length +
       xpLedger.length +
-      ranks.length;
+      ranks.length +
+      customFoods.length;
 }
 
 final lgpdDataExporterProvider = Provider<LgpdDataExporter>((ref) {

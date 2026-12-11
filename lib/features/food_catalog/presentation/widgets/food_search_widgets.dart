@@ -151,10 +151,14 @@ class BarcodeLookupPanel extends ConsumerWidget {
     super.key,
     required this.state,
     required this.onOpenFood,
+    this.onCreateCustom,
   });
 
   final FoodSearchState state;
   final ValueChanged<Food> onOpenFood;
+
+  /// Produto sem cadastro: abre o formulario com o codigo preenchido.
+  final ValueChanged<String>? onCreateCustom;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -230,6 +234,17 @@ class BarcodeLookupPanel extends ConsumerWidget {
                 ),
               ],
             ),
+            if (onCreateCustom != null &&
+                state.barcodeStatus == BarcodeLookupStatus.notFound)
+              Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  key: const Key('barcode_create_custom'),
+                  onPressed: () => onCreateCustom!(code),
+                  icon: const Icon(Icons.add_rounded),
+                  label: const Text('Cadastrar este produto'),
+                ),
+              ),
           ],
         ],
       ),

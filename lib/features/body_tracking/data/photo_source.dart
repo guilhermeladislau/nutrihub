@@ -11,10 +11,19 @@ abstract interface class PhotoSource {
 }
 
 final class ImagePickerPhotoSource implements PhotoSource {
-  ImagePickerPhotoSource({ImagePicker? picker})
-    : _picker = picker ?? ImagePicker();
+  ImagePickerPhotoSource({
+    ImagePicker? picker,
+    this.maxSide = 1280,
+    this.quality = 82,
+  }) : _picker = picker ?? ImagePicker();
 
   final ImagePicker _picker;
+
+  /// Lado maior da imagem reduzida, em px.
+  final double maxSide;
+
+  /// Qualidade JPEG (0-100).
+  final int quality;
 
   @override
   bool get supportsCamera =>
@@ -28,9 +37,9 @@ final class ImagePickerPhotoSource implements PhotoSource {
       source: fromCamera && supportsCamera
           ? ImageSource.camera
           : ImageSource.gallery,
-      maxWidth: 1280,
-      maxHeight: 1280,
-      imageQuality: 82,
+      maxWidth: maxSide,
+      maxHeight: maxSide,
+      imageQuality: quality,
       preferredCameraDevice: CameraDevice.rear,
     );
     return file?.readAsBytes();

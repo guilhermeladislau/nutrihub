@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nutrihub/core/theme/app_colors.dart';
 import 'package:nutrihub/features/food_catalog/data/food_catalog_repository.dart';
@@ -61,7 +62,17 @@ class _FoodSearchScreenState extends ConsumerState<FoodSearchScreen> {
     final ready = ref.watch(foodCatalogReadyProvider);
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Catálogo de alimentos')),
+      appBar: AppBar(
+        title: const Text('Catálogo de alimentos'),
+        actions: [
+          IconButton(
+            key: const Key('open_my_foods_button'),
+            tooltip: 'Meus alimentos',
+            onPressed: () => unawaited(context.push('/my-foods')),
+            icon: const Icon(Icons.edit_note_rounded),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: Center(
           child: ConstrainedBox(

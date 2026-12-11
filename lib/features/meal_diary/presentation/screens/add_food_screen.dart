@@ -1,10 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nutrihub/core/errors/app_exception.dart';
 import 'package:nutrihub/core/theme/app_colors.dart';
 import 'package:nutrihub/core/theme/app_theme.dart';
+import 'package:nutrihub/features/custom_foods/presentation/screens/custom_food_form_screen.dart';
+import 'package:nutrihub/features/custom_foods/presentation/widgets/custom_food_list.dart';
 import 'package:nutrihub/features/food_catalog/data/food_catalog_repository.dart';
 import 'package:nutrihub/features/food_catalog/domain/food.dart';
 import 'package:nutrihub/features/food_catalog/presentation/controllers/food_search_controller.dart';
@@ -112,6 +115,21 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
       return;
     }
     _addToTray(MealItem.fromServing(serving), source);
+  }
+
+  /// Cadastra um alimento novo e ja abre a porcao para a bandeja.
+  Future<void> _createCustom({String? name, String? barcode}) async {
+    final food = await context.push<Food>(
+      '/custom-food',
+      extra: CustomFoodFormArgs(initialName: name, barcode: barcode),
+    );
+    if (food == null || !mounted) {
+      return;
+    }
+    if (_queryController.text.trim().isNotEmpty) {
+      _search(_queryController.text);
+    }
+    await _pickFood(food, EntrySource.search);
   }
 
   Future<void> _scanBarcode() async {
@@ -274,10 +292,12 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
                   state: search,
                   onOpenFood: (food) =>
                       unawaited(_pickFood(food, EntrySource.barcode)),
+                  onCreateCustom: (code) =>
+                      unawaited(_createCustom(barcode: code)),
                 ),
                 const SizedBox(height: 12),
               ],
-              if (hasQuery)
+              if (hasQuery) ...[
                 if (search.hits.isEmpty && !search.isSearching)
                   FoodNoResults(query: search.query)
                 else
@@ -285,7 +305,18 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
                     hits: search.hits,
                     onOpenFood: (food) =>
                         unawaited(_pickFood(food, EntrySource.search)),
-                  )
+                  ),
+                if (!search.looksLikeBarcode && !search.isSearching) ...[
+                  const SizedBox(height: 12),
+                  _CreateCustomButton(
+                    query: _queryController.text.trim(),
+                    prominent: search.hits.isEmpty,
+                    onPressed: () => unawaited(
+                      _createCustom(name: _queryController.text.trim()),
+                    ),
+                  ),
+                ],
+              ]
               else ...[
                 SegmentedButton<int>(
                   key: const Key('add_food_tabs'),
@@ -300,6 +331,11 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
                       label: Text('Favoritos'),
                       icon: Icon(Icons.star_outline_rounded),
                     ),
+                    ButtonSegment(
+                      value: 2,
+                      label: Text('Meus'),
+                      icon: Icon(Icons.edit_note_rounded),
+                    ),
                   ],
                   selected: {_tab},
                   onSelectionChanged: (value) =>
@@ -308,6 +344,13 @@ class _AddFoodScreenState extends ConsumerState<AddFoodScreen> {
                 const SizedBox(height: 12),
                 if (slot == null)
                   const SizedBox.shrink()
+                else if (_tab == 2)
+                  CustomFoodList(
+                    onCreate: () => unawaited(_createCustom()),
+                    onOpen: (food) =>
+                        unawaited(_pickFood(food, EntrySource.search)),
+                    trailingFor: (_) => const Icon(Icons.add_rounded),
+                  )
                 else if (_tab == 0)
                   _RecentsList(
                     slot: slot,
@@ -539,6 +582,43 @@ class _QuickItemsPanel extends StatelessWidget {
         ],
       ),
     );
+  }
+}
+
+/// "Nao achou?": cadastra o alimento com o nome buscado.
+class _CreateCustomButton extends StatelessWidget {
+  const _CreateCustomButton({
+    required this.query,
+    required this.prominent,
+    required this.onPressed,
+  });
+
+  final String query;
+  final bool prominent;
+  final VoidCallback onPressed;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = Text(
+      prominent ? 'Cadastrar "$query"' : 'Não achou? Cadastrar "$query"',
+      maxLines: 1,
+      overflow: TextOverflow.ellipsis,
+    );
+    const icon = Icon(Icons.add_rounded);
+    const key = Key('add_food_create_custom');
+    return prominent
+        ? FilledButton.tonalIcon(
+            key: key,
+            onPressed: onPressed,
+            icon: icon,
+            label: label,
+          )
+        : OutlinedButton.icon(
+            key: key,
+            onPressed: onPressed,
+            icon: icon,
+            label: label,
+          );
   }
 }
 
