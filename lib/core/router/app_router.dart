@@ -6,6 +6,8 @@ import 'package:nutrihub/features/auth_privacy/presentation/screens/auth_screen.
 import 'package:nutrihub/features/auth_privacy/presentation/screens/consent_screen.dart';
 import 'package:nutrihub/features/auth_privacy/presentation/screens/privacy_settings_screen.dart';
 import 'package:nutrihub/features/body_tracking/presentation/screens/body_screen.dart';
+import 'package:nutrihub/features/custom_foods/presentation/screens/custom_food_form_screen.dart';
+import 'package:nutrihub/features/custom_foods/presentation/screens/my_foods_screen.dart';
 import 'package:nutrihub/features/food_catalog/presentation/screens/food_search_screen.dart';
 import 'package:nutrihub/features/foundation_home/presentation/screens/app_shell_screen.dart';
 import 'package:nutrihub/features/foundation_home/presentation/screens/foundation_home_screen.dart';
@@ -26,12 +28,27 @@ class _RouterRefreshNotifier extends ChangeNotifier {
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final refreshNotifier = _RouterRefreshNotifier();
-  ref.listen<AsyncValue<AuthPrivacyState>>(
-    authPrivacyControllerProvider,
+  // So os campos que o redirect le: refresh do go_router perde o resultado
+  // de rotas empilhadas (`await context.push`), entao mudancas que nao
+  // alteram o destino (ex.: consentimento de IA) nao devem disparar.
+  ref.listen(
+    authPrivacyControllerProvider.select(
+      (auth) => (
+        auth.isLoading && !auth.hasValue,
+        auth.value?.session?.userId,
+        auth.value?.hasValidConsent ?? false,
+      ),
+    ),
     (_, _) => refreshNotifier.refresh(),
   );
-  ref.listen<AsyncValue<OnboardingStatus?>>(
-    onboardingStatusProvider,
+  ref.listen(
+    onboardingStatusProvider.select(
+      (status) => (
+        status.hasError,
+        status.value?.userId,
+        status.value?.isComplete,
+      ),
+    ),
     (_, _) => refreshNotifier.refresh(),
   );
   ref.onDispose(refreshNotifier.dispose);
@@ -97,6 +114,18 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/foods',
         builder: (context, state) => const FoodSearchScreen(),
+      ),
+      GoRoute(
+        path: '/my-foods',
+        builder: (context, state) => const MyFoodsScreen(),
+      ),
+      GoRoute(
+        path: '/custom-food',
+        builder: (context, state) => CustomFoodFormScreen(
+          args: state.extra is CustomFoodFormArgs
+              ? state.extra! as CustomFoodFormArgs
+              : const CustomFoodFormArgs(),
+        ),
       ),
       GoRoute(
         path: '/voice-confirm',
