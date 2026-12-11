@@ -141,3 +141,60 @@ final class AccountDeletedEvent extends AppDomainEvent {
          payload: const {'purged': true},
        );
 }
+
+/// Perfil fisiologico criado ou atualizado (Modulo 1).
+///
+/// Publicado no dominio `body` para que futuros consumidores (Modulo 5 e
+/// Modulo 13 de forca relativa) reajam a mudancas de peso/altura.
+final class BiometricProfileUpdatedEvent extends AppDomainEvent {
+  BiometricProfileUpdatedEvent({
+    required super.id,
+    required super.userId,
+    required super.occurredAt,
+    required String profileId,
+    required double weightKg,
+    required double heightCm,
+    required String activityLevel,
+    required String goal,
+    required bool isInitial,
+  }) : super(
+         domain: DomainCategory.body,
+         eventType: 'biometric_profile_updated',
+         aggregateId: profileId,
+         payload: {
+           'weight_kg': weightKg,
+           'height_cm': heightCm,
+           'activity_level': activityLevel,
+           'goal': goal,
+           'is_initial': isInitial,
+         },
+       );
+}
+
+/// Nova vigencia de metas nutricionais registrada (Modulo 1).
+final class NutritionTargetsChangedEvent extends AppDomainEvent {
+  NutritionTargetsChangedEvent({
+    required super.id,
+    required super.userId,
+    required super.occurredAt,
+    required String targetsId,
+    required DateTime validFrom,
+    required int kcal,
+    required int proteinG,
+    required int carbsG,
+    required int fatG,
+    required String source,
+  }) : super(
+         domain: DomainCategory.nutrition,
+         eventType: 'nutrition_targets_changed',
+         aggregateId: targetsId,
+         payload: {
+           'valid_from': validFrom.toUtc().toIso8601String(),
+           'kcal': kcal,
+           'protein_g': proteinG,
+           'carbs_g': carbsG,
+           'fat_g': fatG,
+           'source': source,
+         },
+       );
+}

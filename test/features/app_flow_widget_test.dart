@@ -8,6 +8,8 @@ import 'package:nutrihub/core/network/connectivity_controller.dart';
 import 'package:nutrihub/shared/widgets/split_flap_metric_board.dart';
 import 'package:nutrihub/shared/widgets/sync_status_banner.dart';
 
+import '../helpers/onboarding_helpers.dart';
+
 void main() {
   testWidgets(
     'fluxo completo offline: Auth -> Consentimento LGPD -> Home + SplitFlap + FTS5',
@@ -74,6 +76,9 @@ void main() {
       await tester.tap(find.byKey(const Key('consent_accept_button')));
       await tester.pumpAndSettle();
 
+      // Modulo 1: perfil fisiologico + metas antes da Home.
+      await completeOnboardingWithSuggestion(tester);
+
       // Chega na Home da Fundacao com SplitFlapMetricBoard zerado inicialmente.
       expect(find.text('Olá, Gui Tester'), findsOneWidget);
       expect(find.byType(SplitFlapMetricBoard), findsOneWidget);
@@ -89,7 +94,8 @@ void main() {
 
       await tester.ensureVisible(find.byType(SyncStatusBanner));
       await tester.pumpAndSettle();
-      expect(find.text('Pendentes na fila: 2'), findsOneWidget);
+      // Consentimento + perfil + metas + registro de exemplo.
+      expect(find.text('Pendentes na fila: 4'), findsOneWidget);
 
       await tester.ensureVisible(find.byKey(const Key('fts_search_field')));
       await tester.pumpAndSettle();
@@ -154,6 +160,8 @@ void main() {
       await tester.ensureVisible(find.byKey(const Key('consent_accept_button')));
       await tester.tap(find.byKey(const Key('consent_accept_button')));
       await tester.pumpAndSettle();
+
+      await completeOnboardingWithSuggestion(tester);
 
       expect(find.byType(NavigationRail), findsOneWidget);
       expect(find.byType(NavigationBar), findsNothing);

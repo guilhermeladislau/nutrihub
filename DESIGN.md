@@ -183,7 +183,7 @@ A disciplined neutral-first palette anchored by matte graphite and warm daylight
 ## Layout
 
 NutriHub uses an adaptive structural shell (`AppShellScreen`):
-- **Compact (`< 720px`):** Full-width body with a `68px` bottom `NavigationBar` separated by a `1px` top hairline rule (`Hoje`, `9 Ranks`, `Privacidade`), `16px` outer screen padding, and `14px` vertical spacing between panels.
+- **Compact (`< 720px`):** Full-width body with a `68px` bottom `NavigationBar` separated by a `1px` top hairline rule (`Hoje`, `Metas`, `9 Ranks`, `Privacidade`), `16px` outer screen padding, and `14px` vertical spacing between panels.
 - **Expanded (`>= 720px`):** Persistent left `NavigationRail` (`80px` compact, `216px` extended at `>= 1040px`) on `railSurface` separated by a `1px` `VerticalDivider`. `/home` switches to an asymmetric two-column workspace at `>= 900px` (`flex: 6` for `SplitFlapMetricBoard` + `Registro rápido` on the left; `flex: 5` for FTS5 search, `Constância & Saldo de Referência`, and collapsed technical diagnostics on the right), capped at `1180px` max width.
 - **Auth & Focused Flows:** `/auth` scales from a centered single column (`<= 480px`) to a balanced two-column arrival layout (`>= 840px`, max `940px`).
 
@@ -225,7 +225,7 @@ Every component inherits `ConcourseThemeTokens` via `ThemeExtension` and exposes
 - **Focus:** `1.5px` `colorScheme.primary` amber border (`#F59E0B` / `#92400E`).
 
 ### Navigation
-- **Mobile (`< 720px`):** 3-destination `NavigationBar` (`Hoje`, `9 Ranks`, `Privacidade`) with `primaryContainer` indicator pill and crisp `1px` top border.
+- **Mobile (`< 720px`):** 4-destination `NavigationBar` (`Hoje`, `Metas`, `9 Ranks`, `Privacidade`) with `primaryContainer` indicator pill and crisp `1px` top border.
 - **Tablet / Web (`>= 720px`):** Left `NavigationRail` on `railSurface` with NutriHub emblem + `OFFLINE-FIRST` lamp and bottom theme switcher.
 
 ### Split-Flap Metric Board (`SplitFlapMetricBoard` & `SplitFlapCell`)

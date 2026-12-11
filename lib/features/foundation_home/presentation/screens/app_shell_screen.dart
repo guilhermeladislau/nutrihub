@@ -121,6 +121,11 @@ class AppShellScreen extends StatelessWidget {
                           label: Text('Hoje'),
                         ),
                         NavigationRailDestination(
+                          icon: Icon(Icons.flag_outlined),
+                          selectedIcon: Icon(Icons.flag_rounded),
+                          label: Text('Metas'),
+                        ),
+                        NavigationRailDestination(
                           icon: Icon(Icons.military_tech_outlined),
                           selectedIcon: Icon(Icons.military_tech_rounded),
                           label: Text('9 Ranks'),
@@ -159,6 +164,11 @@ class AppShellScreen extends StatelessWidget {
                   icon: Icon(Icons.grid_view_outlined),
                   selectedIcon: Icon(Icons.grid_view_rounded),
                   label: 'Hoje',
+                ),
+                NavigationDestination(
+                  icon: Icon(Icons.flag_outlined),
+                  selectedIcon: Icon(Icons.flag_rounded),
+                  label: 'Metas',
                 ),
                 NavigationDestination(
                   icon: Icon(Icons.military_tech_outlined),

@@ -35,6 +35,8 @@ final class OutboxSummary {
     SyncOutboxEntries,
     DomainEventRecords,
     DiagnosticEntries,
+    UserProfiles,
+    NutritionTargetsHistory,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -55,7 +57,7 @@ class AppDatabase extends _$AppDatabase {
   IdGenerator get idGenerator => _idGenerator;
 
   @override
-  int get schemaVersion => 1;
+  int get schemaVersion => 2;
 
   @override
   MigrationStrategy get migration {
@@ -63,6 +65,15 @@ class AppDatabase extends _$AppDatabase {
       onCreate: (Migrator m) async {
         await m.createAll();
         await _createFtsAndIndexes();
+        await _createModule1Indexes();
+      },
+      onUpgrade: (Migrator m, int from, int to) async {
+        if (from < 2) {
+          // Modulo 1: perfil fisiologico + historico versionado de metas.
+          await m.createTable(userProfiles);
+          await m.createTable(nutritionTargetsHistory);
+          await _createModule1Indexes();
+        }
       },
       beforeOpen: (OpeningDetails details) async {
         await customStatement('PRAGMA foreign_keys = ON;');
@@ -123,6 +134,13 @@ class AppDatabase extends _$AppDatabase {
     );
   }
 
+  Future<void> _createModule1Indexes() async {
+    await customStatement(
+      'CREATE INDEX IF NOT EXISTS idx_nutrition_targets_user_valid '
+      'ON nutrition_targets_history (user_id, valid_from DESC);',
+    );
+  }
+
   /// Enfileira uma operacao na tabela `sync_outbox` usando UUIDv7.
   Future<String> enqueueOutbox({
     required String userId,
@@ -133,7 +151,9 @@ class AppDatabase extends _$AppDatabase {
     DateTime? now,
   }) async {
     final timestamp = (now ?? DateTime.now()).toUtc();
-    final outboxId = _idGenerator.newUuidV7(timestamp: timestamp);
+    // ID monotonico (sem timestamp fixo): itens com o mesmo `created_at` saem
+    // da fila na ordem de insercao (ex.: pai antes do filho com FK remota).
+    final outboxId = _idGenerator.newUuidV7();
 
     await into(syncOutboxEntries).insert(
       SyncOutboxEntriesCompanion.insert(
@@ -369,6 +389,10 @@ class AppDatabase extends _$AppDatabase {
   /// Apaga integralmente todos os dados do usuario em transacao atomica (LGPD).
   Future<void> purgeAllUserData(String userId) {
     return transaction(() async {
+      await (delete(nutritionTargetsHistory)
+            ..where((t) => t.userId.equals(userId)))
+          .go();
+      await (delete(userProfiles)..where((t) => t.userId.equals(userId))).go();
       await (delete(diagnosticEntries)
             ..where((t) => t.userId.equals(userId)))
           .go();

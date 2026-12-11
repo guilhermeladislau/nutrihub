@@ -10,6 +10,9 @@ import 'package:nutrihub/core/theme/app_theme.dart';
 import 'package:nutrihub/core/theme/rank_tiers.dart';
 import 'package:nutrihub/features/auth_privacy/presentation/controllers/auth_privacy_controller.dart';
 import 'package:nutrihub/features/foundation_home/presentation/controllers/diagnostic_controller.dart';
+import 'package:nutrihub/features/profile_goals/domain/nutrition_targets.dart';
+import 'package:nutrihub/features/profile_goals/presentation/controllers/profile_goals_controller.dart';
+import 'package:nutrihub/shared/formatting/number_format.dart';
 import 'package:nutrihub/shared/widgets/concourse_panel.dart';
 import 'package:nutrihub/shared/widgets/rank_badge.dart';
 import 'package:nutrihub/shared/widgets/split_flap_metric_board.dart';
@@ -68,53 +71,65 @@ class _FoundationHomeScreenState extends ConsumerState<FoundationHomeScreen> {
     final dailyTotals = _DailyMacroSnapshot.fromEntries(diagnostic.entries);
     final rankScore = (300 + diagnostic.entries.length * 18).clamp(1, 1000);
     final rankPosition = RankPosition.fromScore(rankScore);
-    final remainingKcal = (2150 - dailyTotals.kcal).clamp(0, 2150);
+
+    // Metas vigentes do perfil (Modulo 1); referencia neutra so como fallback.
+    final activeTargets = ref.watch(activeTargetsProvider).value;
+    final targets = activeTargets?.targets ?? _referenceTargets;
+    final targetPrefix = activeTargets == null ? 'Ref.' : 'Meta';
+    final remainingKcal = (targets.kcal - dailyTotals.kcal).clamp(
+      0,
+      targets.kcal,
+    );
+
+    double ratio(int value, int target) => target <= 0 ? 0 : value / target;
 
     final boardRows = [
       SplitFlapMetricRowData(
         label: 'Energia',
         valueText: '${dailyTotals.kcal}',
         unitText: 'KCAL',
-        targetText: 'Ref. 2.150 kcal',
+        targetText: '$targetPrefix ${formatThousandsPtBr(targets.kcal)} kcal',
         statusLabel: dailyTotals.kcal == 0 ? 'EM ABERTO' : 'NO RITMO',
         statusColor: dailyTotals.kcal == 0
             ? tokens.signalAmber
             : tokens.signalEmerald,
-        progress: dailyTotals.kcal / 2150.0,
+        progress: ratio(dailyTotals.kcal, targets.kcal),
       ),
       SplitFlapMetricRowData(
         label: 'Proteína',
         valueText: '${dailyTotals.proteinG}',
         unitText: 'G',
-        targetText: 'Ref. 160 g',
-        statusLabel: dailyTotals.proteinG >= 60 ? 'EQUILIBRADO' : 'EM ABERTO',
-        statusColor: dailyTotals.proteinG >= 60
+        targetText: '$targetPrefix ${targets.proteinG} g',
+        statusLabel: dailyTotals.proteinG >= targets.proteinG * 0.4
+            ? 'EQUILIBRADO'
+            : 'EM ABERTO',
+        statusColor: dailyTotals.proteinG >= targets.proteinG * 0.4
             ? tokens.signalEmerald
             : tokens.signalAmber,
-        progress: dailyTotals.proteinG / 160.0,
+        progress: ratio(dailyTotals.proteinG, targets.proteinG),
       ),
       SplitFlapMetricRowData(
         label: 'Carboidrato',
         valueText: '${dailyTotals.carbsG}',
         unitText: 'G',
-        targetText: 'Ref. 250 g',
+        targetText: '$targetPrefix ${targets.carbsG} g',
         statusLabel: dailyTotals.carbsG > 0 ? 'ATIVO' : 'EM ABERTO',
         statusColor: dailyTotals.carbsG > 0
             ? tokens.signalCyan
             : tokens.signalAmber,
-        progress: dailyTotals.carbsG / 250.0,
+        progress: ratio(dailyTotals.carbsG, targets.carbsG),
       ),
       SplitFlapMetricRowData(
         label: 'Gordura & Fibras',
         valueText: '${dailyTotals.fatG}/${dailyTotals.fiberG}',
         unitText: 'G',
-        targetText: 'Ref. 65 / 30 g',
+        targetText: '$targetPrefix ${targets.fatG} / ${targets.fiberG} g',
         statusLabel: dailyTotals.fatG > 0 ? 'EQUILIBRADO' : 'EM ABERTO',
         statusColor: dailyTotals.fatG > 0
             ? tokens.signalEmerald
             : tokens.signalAmber,
-        progress: dailyTotals.fatG / 65.0,
-        secondaryProgress: dailyTotals.fiberG / 30.0,
+        progress: ratio(dailyTotals.fatG, targets.fatG),
+        secondaryProgress: ratio(dailyTotals.fiberG, targets.fiberG),
         secondaryColor: tokens.signalCyan,
       ),
     ];
@@ -125,7 +140,9 @@ class _FoundationHomeScreenState extends ConsumerState<FoundationHomeScreen> {
 
     final metricBoard = SplitFlapMetricBoard(
       title: 'Quadro do Dia',
-      subtitle: 'Meta diária de referência',
+      subtitle: activeTargets == null
+          ? 'Meta diária de referência'
+          : 'Metas vigentes do seu perfil',
       rows: boardRows,
       trailingBadge: Container(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
@@ -299,7 +316,7 @@ class _FoundationHomeScreenState extends ConsumerState<FoundationHomeScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           ConcourseSectionHeader(
-            title: 'Constância & Saldo de Referência',
+            title: 'Constância & Saldo do Dia',
             trailing: RankBadge(
               tier: rankPosition.tier,
               subdivision: rankPosition.subdivision,
@@ -309,8 +326,8 @@ class _FoundationHomeScreenState extends ConsumerState<FoundationHomeScreen> {
           ),
           const SizedBox(height: 6),
           _SummaryMetricLine(
-            label: 'Saldo calórico de referência hoje',
-            value: '$remainingKcal kcal livres',
+            label: 'Energia ainda disponível na meta de hoje',
+            value: '${formatThousandsPtBr(remainingKcal)} kcal',
             valueColor: tokens.signalEmerald,
           ),
           Divider(height: 1, thickness: 1, color: tokens.ruleColor),
@@ -682,6 +699,15 @@ class _EntryDepartureRow extends StatelessWidget {
     );
   }
 }
+
+/// Referencia neutra exibida apenas enquanto as metas do perfil carregam.
+const MacroTargets _referenceTargets = MacroTargets(
+  proteinG: 160,
+  carbsG: 250,
+  fatG: 65,
+  fiberG: 30,
+  waterMl: 2500,
+);
 
 final class _DailyMacroSnapshot {
   const _DailyMacroSnapshot({

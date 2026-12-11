@@ -8,6 +8,9 @@ import 'package:nutrihub/features/auth_privacy/presentation/screens/privacy_sett
 import 'package:nutrihub/features/foundation_home/presentation/screens/app_shell_screen.dart';
 import 'package:nutrihub/features/foundation_home/presentation/screens/foundation_home_screen.dart';
 import 'package:nutrihub/features/foundation_home/presentation/screens/ranks_showcase_screen.dart';
+import 'package:nutrihub/features/profile_goals/presentation/controllers/profile_goals_controller.dart';
+import 'package:nutrihub/features/profile_goals/presentation/screens/goals_screen.dart';
+import 'package:nutrihub/features/profile_goals/presentation/screens/onboarding_screen.dart';
 
 class _RouterRefreshNotifier extends ChangeNotifier {
   void refresh() => notifyListeners();
@@ -17,6 +20,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
   final refreshNotifier = _RouterRefreshNotifier();
   ref.listen<AsyncValue<AuthPrivacyState>>(
     authPrivacyControllerProvider,
+    (_, _) => refreshNotifier.refresh(),
+  );
+  ref.listen<AsyncValue<OnboardingStatus?>>(
+    onboardingStatusProvider,
     (_, _) => refreshNotifier.refresh(),
   );
   ref.onDispose(refreshNotifier.dispose);
@@ -41,9 +48,24 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         return location == '/consent' ? null : '/consent';
       }
 
+      // Modulo 1: perfil fisiologico + metas sao obrigatorios antes da Home.
+      final onboarding = ref.read(onboardingStatusProvider);
+      final status = onboarding.value;
+      if (status == null || status.userId != authState.session!.userId) {
+        if (onboarding.hasError) {
+          return location == '/onboarding' ? null : '/onboarding';
+        }
+        return location == '/loading' ? null : '/loading';
+      }
+
+      if (!status.isComplete) {
+        return location == '/onboarding' ? null : '/onboarding';
+      }
+
       if (location == '/loading' ||
           location == '/auth' ||
           location == '/consent' ||
+          location == '/onboarding' ||
           location == '/') {
         return '/home';
       }
@@ -63,6 +85,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
         path: '/consent',
         builder: (context, state) => const ConsentScreen(),
       ),
+      GoRoute(
+        path: '/onboarding',
+        builder: (context, state) => const OnboardingScreen(),
+      ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {
           return AppShellScreen(navigationShell: navigationShell);
@@ -73,6 +99,14 @@ final appRouterProvider = Provider<GoRouter>((ref) {
               GoRoute(
                 path: '/home',
                 builder: (context, state) => const FoundationHomeScreen(),
+              ),
+            ],
+          ),
+          StatefulShellBranch(
+            routes: [
+              GoRoute(
+                path: '/goals',
+                builder: (context, state) => const GoalsScreen(),
               ),
             ],
           ),

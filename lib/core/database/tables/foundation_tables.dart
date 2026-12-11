@@ -137,3 +137,85 @@ class DiagnosticEntries extends Table {
   @override
   Set<Column<Object>> get primaryKey => {id};
 }
+
+/// Perfil fisiologico do usuario (Modulo 1). Uma linha por usuario.
+@DataClassName('UserProfileRow')
+class UserProfiles extends Table {
+  @override
+  String get tableName => 'user_profiles';
+
+  TextColumn get id => text()();
+
+  TextColumn get userId => text().unique()();
+
+  /// Data de nascimento em `YYYY-MM-DD` (sem fuso horario).
+  TextColumn get birthDate => text()();
+
+  /// `'male'` | `'female'`.
+  TextColumn get sex => text()();
+
+  RealColumn get heightCm => real()();
+
+  /// Peso atual; o Modulo 5 atualiza a cada nova pesagem.
+  RealColumn get weightKg => real()();
+
+  RealColumn get bodyFatPercent => real().nullable()();
+
+  /// `'sedentary'` | `'light'` | `'moderate'` | `'active'` | `'very_active'`.
+  TextColumn get activityLevel => text()();
+
+  /// `'cut'` | `'maintain'` | `'bulk'`.
+  TextColumn get goal => text()();
+
+  DateTimeColumn get createdAt => dateTime()();
+
+  DateTimeColumn get updatedAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}
+
+/// Historico versionado de metas nutricionais (append-only).
+///
+/// A meta vigente em uma data `D` e a linha com o maior `valid_from <= D`,
+/// preservando a integridade dos graficos de semanas passadas.
+@DataClassName('NutritionTargetsRow')
+class NutritionTargetsHistory extends Table {
+  @override
+  String get tableName => 'nutrition_targets_history';
+
+  TextColumn get id => text()();
+
+  TextColumn get userId => text()();
+
+  DateTimeColumn get validFrom => dateTime()();
+
+  IntColumn get kcal => integer()();
+
+  IntColumn get proteinG => integer()();
+
+  IntColumn get carbsG => integer()();
+
+  IntColumn get fatG => integer()();
+
+  IntColumn get fiberG => integer()();
+
+  IntColumn get waterMl => integer()();
+
+  /// `'suggested'` | `'manual'`.
+  TextColumn get source => text()();
+
+  /// `'mifflin_st_jeor'` | `'katch_mcardle'`.
+  TextColumn get bmrFormula => text()();
+
+  IntColumn get bmrKcal => integer()();
+
+  IntColumn get tdeeKcal => integer()();
+
+  TextColumn get goal => text()();
+
+  DateTimeColumn get createdAt => dateTime()();
+
+  @override
+  Set<Column<Object>> get primaryKey => {id};
+}

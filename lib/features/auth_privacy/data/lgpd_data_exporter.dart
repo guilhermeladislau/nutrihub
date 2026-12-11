@@ -77,15 +77,31 @@ final class LgpdDataExporter {
           ..where((t) => t.userId.equals(userId))
           ..orderBy([(t) => OrderingTerm.desc(t.createdAt)]))
         .get();
+    final profile = await (_db.select(_db.userProfiles)
+          ..where((t) => t.userId.equals(userId))
+          ..limit(1))
+        .getSingleOrNull();
+    final targetsHistory = await (_db.select(_db.nutritionTargetsHistory)
+          ..where((t) => t.userId.equals(userId))
+          ..orderBy([(t) => OrderingTerm.desc(t.validFrom)]))
+        .get();
 
     final exportedAt = DateTime.now().toUtc();
     final totalRecords =
-        1 + consents.length + entries.length + events.length + outbox.length;
+        1 +
+        (profile == null ? 0 : 1) +
+        targetsHistory.length +
+        consents.length +
+        entries.length +
+        events.length +
+        outbox.length;
 
     final content = switch (format) {
       ExportFormat.json => _buildJson(
         exportedAt: exportedAt,
         user: user,
+        profile: profile,
+        targetsHistory: targetsHistory,
         consents: consents,
         entries: entries,
         events: events,
@@ -93,6 +109,8 @@ final class LgpdDataExporter {
       ),
       ExportFormat.csv => _buildCsv(
         user: user,
+        profile: profile,
+        targetsHistory: targetsHistory,
         consents: consents,
         entries: entries,
         events: events,
@@ -133,13 +151,15 @@ final class LgpdDataExporter {
   String _buildJson({
     required DateTime exportedAt,
     required LocalUser user,
+    required UserProfileRow? profile,
+    required List<NutritionTargetsRow> targetsHistory,
     required List<PrivacyConsent> consents,
     required List<DiagnosticEntry> entries,
     required List<DomainEventRecord> events,
     required List<SyncOutboxEntry> outbox,
   }) {
     final payload = <String, Object?>{
-      'schema_version': '1.0.0',
+      'schema_version': '1.1.0',
       'exported_at': exportedAt.toIso8601String(),
       'user': {
         'id': user.id,
@@ -148,6 +168,10 @@ final class LgpdDataExporter {
         'auth_provider': user.authProvider,
         'created_at': user.createdAt.toIso8601String(),
       },
+      'user_profile': profile == null ? null : _profileJson(profile),
+      'nutrition_targets_history': [
+        for (final row in targetsHistory) _targetsJson(row),
+      ],
       'privacy_consents': [
         for (final consent in consents)
           {
@@ -202,6 +226,8 @@ final class LgpdDataExporter {
 
   String _buildCsv({
     required LocalUser user,
+    required UserProfileRow? profile,
+    required List<NutritionTargetsRow> targetsHistory,
     required List<PrivacyConsent> consents,
     required List<DiagnosticEntry> entries,
     required List<DomainEventRecord> events,
@@ -219,6 +245,30 @@ final class LgpdDataExporter {
         jsonEncode({'auth_provider': user.authProvider}),
       ]),
     );
+
+    if (profile != null) {
+      buffer.writeln(
+        _csvRow([
+          'user_profile',
+          profile.id,
+          profile.updatedAt.toIso8601String(),
+          'Perfil fisiologico (${profile.goal})',
+          jsonEncode(_profileJson(profile)),
+        ]),
+      );
+    }
+
+    for (final row in targetsHistory) {
+      buffer.writeln(
+        _csvRow([
+          'nutrition_targets',
+          row.id,
+          row.validFrom.toIso8601String(),
+          '${row.kcal} kcal (${row.source})',
+          jsonEncode(_targetsJson(row)),
+        ]),
+      );
+    }
 
     for (final consent in consents) {
       buffer.writeln(
@@ -274,6 +324,40 @@ final class LgpdDataExporter {
     }
 
     return buffer.toString();
+  }
+
+  static Map<String, Object?> _profileJson(UserProfileRow profile) {
+    return {
+      'id': profile.id,
+      'birth_date': profile.birthDate,
+      'sex': profile.sex,
+      'height_cm': profile.heightCm,
+      'weight_kg': profile.weightKg,
+      'body_fat_percent': profile.bodyFatPercent,
+      'activity_level': profile.activityLevel,
+      'goal': profile.goal,
+      'created_at': profile.createdAt.toIso8601String(),
+      'updated_at': profile.updatedAt.toIso8601String(),
+    };
+  }
+
+  static Map<String, Object?> _targetsJson(NutritionTargetsRow row) {
+    return {
+      'id': row.id,
+      'valid_from': row.validFrom.toIso8601String(),
+      'kcal': row.kcal,
+      'protein_g': row.proteinG,
+      'carbs_g': row.carbsG,
+      'fat_g': row.fatG,
+      'fiber_g': row.fiberG,
+      'water_ml': row.waterMl,
+      'source': row.source,
+      'bmr_formula': row.bmrFormula,
+      'bmr_kcal': row.bmrKcal,
+      'tdee_kcal': row.tdeeKcal,
+      'goal': row.goal,
+      'created_at': row.createdAt.toIso8601String(),
+    };
   }
 
   static Object _tryDecodeJson(String raw) {
