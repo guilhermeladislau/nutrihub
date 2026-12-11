@@ -13,3 +13,9 @@ Future<Uint8List> loadBundledCatalogFromDisk() {
 FoodCatalogSeeder diskCatalogSeeder(AppDatabase db) {
   return FoodCatalogSeeder(db: db, loadCatalog: loadBundledCatalogFromDisk);
 }
+
+/// Seeder sincrono para testes de widget (sem I/O real no relogio falso).
+FoodCatalogSeeder syncDiskCatalogSeeder(AppDatabase db) {
+  final bytes = File(FoodCatalogSeeder.assetPath).readAsBytesSync();
+  return FoodCatalogSeeder(db: db, loadCatalog: () async => bytes);
+}

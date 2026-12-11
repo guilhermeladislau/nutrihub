@@ -182,15 +182,19 @@ final class Food {
   final String? barcode;
   final String? userId;
 
-  /// Medida padrao para registro rapido: a primeira medida caseira, quando
-  /// existir, senao gramas.
+  /// Medida padrao para registro rapido: a medida caseira "media" quando
+  /// houver, senao a primeira medida caseira, senao gramas.
   FoodPortion get suggestedPortion {
-    for (final portion in portions) {
-      if (!portion.isGram && !portion.isMilliliter) {
-        return portion;
-      }
+    final household = portions
+        .where((p) => !p.isGram && !p.isMilliliter)
+        .toList();
+    if (household.isEmpty) {
+      return portions.isEmpty ? FoodPortion.gram : portions.first;
     }
-    return portions.isEmpty ? FoodPortion.gram : portions.first;
+    return household.firstWhere(
+      (p) => p.label.contains('média') || p.label.contains('médio'),
+      orElse: () => household.first,
+    );
   }
 
   Food copyWith({List<FoodPortion>? portions}) {

@@ -5,6 +5,7 @@ import 'package:nutrihub/features/auth_privacy/presentation/controllers/auth_pri
 import 'package:nutrihub/features/auth_privacy/presentation/screens/auth_screen.dart';
 import 'package:nutrihub/features/auth_privacy/presentation/screens/consent_screen.dart';
 import 'package:nutrihub/features/auth_privacy/presentation/screens/privacy_settings_screen.dart';
+import 'package:nutrihub/features/food_catalog/presentation/screens/food_search_screen.dart';
 import 'package:nutrihub/features/foundation_home/presentation/screens/app_shell_screen.dart';
 import 'package:nutrihub/features/foundation_home/presentation/screens/foundation_home_screen.dart';
 import 'package:nutrihub/features/foundation_home/presentation/screens/ranks_showcase_screen.dart';
@@ -88,6 +89,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: '/onboarding',
         builder: (context, state) => const OnboardingScreen(),
+      ),
+      GoRoute(
+        path: '/foods',
+        builder: (context, state) => const FoodSearchScreen(),
       ),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) {

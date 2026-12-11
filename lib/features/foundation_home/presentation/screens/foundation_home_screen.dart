@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:nutrihub/core/database/app_database.dart';
 import 'package:nutrihub/core/network/connectivity_controller.dart';
@@ -213,6 +214,13 @@ class _FoundationHomeScreenState extends ConsumerState<FoundationHomeScreen> {
             label: const Text(
               'Inserir exemplo brasileiro (Pão de queijo & Açaí)',
             ),
+          ),
+          const SizedBox(height: 8),
+          OutlinedButton.icon(
+            key: const Key('open_food_catalog_button'),
+            onPressed: () => unawaited(context.push('/foods')),
+            icon: const Icon(Icons.menu_book_rounded),
+            label: const Text('Catálogo de alimentos (TACO)'),
           ),
           if (diagnostic.lastWriteLatencyMs != null) ...[
             const SizedBox(height: 10),
