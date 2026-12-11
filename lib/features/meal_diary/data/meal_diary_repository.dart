@@ -191,6 +191,7 @@ final class MealDiaryRepository {
     required List<MealItem> items,
     required EntrySource source,
     bool isEstimated = false,
+    Set<int> estimatedIndexes = const {},
   }) async {
     if (items.isEmpty) {
       return const [];
@@ -209,7 +210,7 @@ final class MealDiaryRepository {
     final entries = <MealEntry>[];
 
     await _db.transaction(() async {
-      for (final item in items) {
+      for (final (index, item) in items.indexed) {
         final entry = MealEntry(
           id: _db.idGenerator.newUuidV7(),
           userId: userId,
@@ -218,7 +219,7 @@ final class MealDiaryRepository {
           item: item,
           source: source,
           loggedAt: now,
-          isEstimated: isEstimated,
+          isEstimated: isEstimated || estimatedIndexes.contains(index),
         );
         await _insertEntry(entry, now);
         await _recordUsage(userId, item.foodId, now);

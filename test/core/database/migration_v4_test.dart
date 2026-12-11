@@ -25,7 +25,8 @@ void main() {
     await current.close();
 
     final raw = sqlite3.open(file.path);
-    dropModule3Tables(raw);
+    dropModule4Tables(raw);
+      dropModule3Tables(raw);
     raw.execute('PRAGMA user_version = 3;');
     raw.close();
 
@@ -39,7 +40,7 @@ void main() {
     final version = await upgraded
         .customSelect('PRAGMA user_version;')
         .getSingle();
-    expect(version.data.values.first, 4);
+    expect(version.data.values.first, upgraded.schemaVersion);
     final meta = await upgraded.select(upgraded.appMetadataEntries).get();
     expect(meta.single.value, 'v-test');
 

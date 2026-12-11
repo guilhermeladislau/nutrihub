@@ -1,5 +1,10 @@
 import 'package:sqlite3/sqlite3.dart';
 
+/// Remove a memoria de voz do Modulo 4 (schema v5).
+void dropModule4Tables(Database raw) {
+  raw.execute('DROP TABLE IF EXISTS voice_food_aliases;');
+}
+
 /// Remove as estruturas do Modulo 3 (diario alimentar) para simular um
 /// arquivo SQLite criado antes do schema v4.
 void dropModule3Tables(Database raw) {

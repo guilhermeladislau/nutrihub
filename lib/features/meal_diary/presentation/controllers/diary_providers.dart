@@ -164,6 +164,28 @@ final class DiaryActions {
     return items.length;
   }
 
+  /// Refeicao confirmada por voz: um unico registro/evento, com a marca de
+  /// estimativa por item (quantidade nao dita).
+  Future<int> addVoiceMeal({
+    required DateTime day,
+    required String slotId,
+    required List<(MealItem, bool)> items,
+  }) async {
+    await _repository.addItems(
+      userId: _userId,
+      day: day,
+      slotId: slotId,
+      items: [for (final (item, _) in items) item],
+      source: EntrySource.voice,
+      estimatedIndexes: {
+        for (final (i, (_, estimated)) in items.indexed)
+          if (estimated) i,
+      },
+    );
+    _flush();
+    return items.length;
+  }
+
   Future<void> updateEntryItem(String entryId, MealItem item) async {
     await _repository.updateEntryItem(
       userId: _userId,

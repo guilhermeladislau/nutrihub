@@ -9052,6 +9052,534 @@ class FavoriteMealsCompanion extends UpdateCompanion<FavoriteMealRow> {
   }
 }
 
+class $VoiceFoodAliasesTable extends VoiceFoodAliases
+    with TableInfo<$VoiceFoodAliasesTable, VoiceFoodAliasRow> {
+  @override
+  final GeneratedDatabase attachedDatabase;
+  final String? _alias;
+  $VoiceFoodAliasesTable(this.attachedDatabase, [this._alias]);
+  static const VerificationMeta _idMeta = const VerificationMeta('id');
+  @override
+  late final GeneratedColumn<String> id = GeneratedColumn<String>(
+    'id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _userIdMeta = const VerificationMeta('userId');
+  @override
+  late final GeneratedColumn<String> userId = GeneratedColumn<String>(
+    'user_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _aliasKeyMeta = const VerificationMeta(
+    'aliasKey',
+  );
+  @override
+  late final GeneratedColumn<String> aliasKey = GeneratedColumn<String>(
+    'alias_key',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _foodIdMeta = const VerificationMeta('foodId');
+  @override
+  late final GeneratedColumn<String> foodId = GeneratedColumn<String>(
+    'food_id',
+    aliasedName,
+    false,
+    type: DriftSqlType.string,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _portionUnitKeyMeta = const VerificationMeta(
+    'portionUnitKey',
+  );
+  @override
+  late final GeneratedColumn<String> portionUnitKey = GeneratedColumn<String>(
+    'portion_unit_key',
+    aliasedName,
+    true,
+    type: DriftSqlType.string,
+    requiredDuringInsert: false,
+  );
+  static const VerificationMeta _confirmCountMeta = const VerificationMeta(
+    'confirmCount',
+  );
+  @override
+  late final GeneratedColumn<int> confirmCount = GeneratedColumn<int>(
+    'confirm_count',
+    aliasedName,
+    false,
+    type: DriftSqlType.int,
+    requiredDuringInsert: false,
+    defaultValue: const Constant(1),
+  );
+  static const VerificationMeta _createdAtMeta = const VerificationMeta(
+    'createdAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> createdAt = GeneratedColumn<DateTime>(
+    'created_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  static const VerificationMeta _updatedAtMeta = const VerificationMeta(
+    'updatedAt',
+  );
+  @override
+  late final GeneratedColumn<DateTime> updatedAt = GeneratedColumn<DateTime>(
+    'updated_at',
+    aliasedName,
+    false,
+    type: DriftSqlType.dateTime,
+    requiredDuringInsert: true,
+  );
+  @override
+  List<GeneratedColumn> get $columns => [
+    id,
+    userId,
+    aliasKey,
+    foodId,
+    portionUnitKey,
+    confirmCount,
+    createdAt,
+    updatedAt,
+  ];
+  @override
+  String get aliasedName => _alias ?? actualTableName;
+  @override
+  String get actualTableName => $name;
+  static const String $name = 'voice_food_aliases';
+  @override
+  VerificationContext validateIntegrity(
+    Insertable<VoiceFoodAliasRow> instance, {
+    bool isInserting = false,
+  }) {
+    final context = VerificationContext();
+    final data = instance.toColumns(true);
+    if (data.containsKey('id')) {
+      context.handle(_idMeta, id.isAcceptableOrUnknown(data['id']!, _idMeta));
+    } else if (isInserting) {
+      context.missing(_idMeta);
+    }
+    if (data.containsKey('user_id')) {
+      context.handle(
+        _userIdMeta,
+        userId.isAcceptableOrUnknown(data['user_id']!, _userIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_userIdMeta);
+    }
+    if (data.containsKey('alias_key')) {
+      context.handle(
+        _aliasKeyMeta,
+        aliasKey.isAcceptableOrUnknown(data['alias_key']!, _aliasKeyMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_aliasKeyMeta);
+    }
+    if (data.containsKey('food_id')) {
+      context.handle(
+        _foodIdMeta,
+        foodId.isAcceptableOrUnknown(data['food_id']!, _foodIdMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_foodIdMeta);
+    }
+    if (data.containsKey('portion_unit_key')) {
+      context.handle(
+        _portionUnitKeyMeta,
+        portionUnitKey.isAcceptableOrUnknown(
+          data['portion_unit_key']!,
+          _portionUnitKeyMeta,
+        ),
+      );
+    }
+    if (data.containsKey('confirm_count')) {
+      context.handle(
+        _confirmCountMeta,
+        confirmCount.isAcceptableOrUnknown(
+          data['confirm_count']!,
+          _confirmCountMeta,
+        ),
+      );
+    }
+    if (data.containsKey('created_at')) {
+      context.handle(
+        _createdAtMeta,
+        createdAt.isAcceptableOrUnknown(data['created_at']!, _createdAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_createdAtMeta);
+    }
+    if (data.containsKey('updated_at')) {
+      context.handle(
+        _updatedAtMeta,
+        updatedAt.isAcceptableOrUnknown(data['updated_at']!, _updatedAtMeta),
+      );
+    } else if (isInserting) {
+      context.missing(_updatedAtMeta);
+    }
+    return context;
+  }
+
+  @override
+  Set<GeneratedColumn> get $primaryKey => {id};
+  @override
+  List<Set<GeneratedColumn>> get uniqueKeys => [
+    {userId, aliasKey},
+  ];
+  @override
+  VoiceFoodAliasRow map(Map<String, dynamic> data, {String? tablePrefix}) {
+    final effectivePrefix = tablePrefix != null ? '$tablePrefix.' : '';
+    return VoiceFoodAliasRow(
+      id: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}id'],
+      )!,
+      userId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}user_id'],
+      )!,
+      aliasKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}alias_key'],
+      )!,
+      foodId: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}food_id'],
+      )!,
+      portionUnitKey: attachedDatabase.typeMapping.read(
+        DriftSqlType.string,
+        data['${effectivePrefix}portion_unit_key'],
+      ),
+      confirmCount: attachedDatabase.typeMapping.read(
+        DriftSqlType.int,
+        data['${effectivePrefix}confirm_count'],
+      )!,
+      createdAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}created_at'],
+      )!,
+      updatedAt: attachedDatabase.typeMapping.read(
+        DriftSqlType.dateTime,
+        data['${effectivePrefix}updated_at'],
+      )!,
+    );
+  }
+
+  @override
+  $VoiceFoodAliasesTable createAlias(String alias) {
+    return $VoiceFoodAliasesTable(attachedDatabase, alias);
+  }
+}
+
+class VoiceFoodAliasRow extends DataClass
+    implements Insertable<VoiceFoodAliasRow> {
+  final String id;
+  final String userId;
+
+  /// Termo falado normalizado (`SearchText.fold`), ex.: `frango`.
+  final String aliasKey;
+  final String foodId;
+
+  /// Ultima medida confirmada para o termo (ex.: `concha`).
+  final String? portionUnitKey;
+  final int confirmCount;
+  final DateTime createdAt;
+  final DateTime updatedAt;
+  const VoiceFoodAliasRow({
+    required this.id,
+    required this.userId,
+    required this.aliasKey,
+    required this.foodId,
+    this.portionUnitKey,
+    required this.confirmCount,
+    required this.createdAt,
+    required this.updatedAt,
+  });
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    map['id'] = Variable<String>(id);
+    map['user_id'] = Variable<String>(userId);
+    map['alias_key'] = Variable<String>(aliasKey);
+    map['food_id'] = Variable<String>(foodId);
+    if (!nullToAbsent || portionUnitKey != null) {
+      map['portion_unit_key'] = Variable<String>(portionUnitKey);
+    }
+    map['confirm_count'] = Variable<int>(confirmCount);
+    map['created_at'] = Variable<DateTime>(createdAt);
+    map['updated_at'] = Variable<DateTime>(updatedAt);
+    return map;
+  }
+
+  VoiceFoodAliasesCompanion toCompanion(bool nullToAbsent) {
+    return VoiceFoodAliasesCompanion(
+      id: Value(id),
+      userId: Value(userId),
+      aliasKey: Value(aliasKey),
+      foodId: Value(foodId),
+      portionUnitKey: portionUnitKey == null && nullToAbsent
+          ? const Value.absent()
+          : Value(portionUnitKey),
+      confirmCount: Value(confirmCount),
+      createdAt: Value(createdAt),
+      updatedAt: Value(updatedAt),
+    );
+  }
+
+  factory VoiceFoodAliasRow.fromJson(
+    Map<String, dynamic> json, {
+    ValueSerializer? serializer,
+  }) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return VoiceFoodAliasRow(
+      id: serializer.fromJson<String>(json['id']),
+      userId: serializer.fromJson<String>(json['userId']),
+      aliasKey: serializer.fromJson<String>(json['aliasKey']),
+      foodId: serializer.fromJson<String>(json['foodId']),
+      portionUnitKey: serializer.fromJson<String?>(json['portionUnitKey']),
+      confirmCount: serializer.fromJson<int>(json['confirmCount']),
+      createdAt: serializer.fromJson<DateTime>(json['createdAt']),
+      updatedAt: serializer.fromJson<DateTime>(json['updatedAt']),
+    );
+  }
+  @override
+  Map<String, dynamic> toJson({ValueSerializer? serializer}) {
+    serializer ??= driftRuntimeOptions.defaultSerializer;
+    return <String, dynamic>{
+      'id': serializer.toJson<String>(id),
+      'userId': serializer.toJson<String>(userId),
+      'aliasKey': serializer.toJson<String>(aliasKey),
+      'foodId': serializer.toJson<String>(foodId),
+      'portionUnitKey': serializer.toJson<String?>(portionUnitKey),
+      'confirmCount': serializer.toJson<int>(confirmCount),
+      'createdAt': serializer.toJson<DateTime>(createdAt),
+      'updatedAt': serializer.toJson<DateTime>(updatedAt),
+    };
+  }
+
+  VoiceFoodAliasRow copyWith({
+    String? id,
+    String? userId,
+    String? aliasKey,
+    String? foodId,
+    Value<String?> portionUnitKey = const Value.absent(),
+    int? confirmCount,
+    DateTime? createdAt,
+    DateTime? updatedAt,
+  }) => VoiceFoodAliasRow(
+    id: id ?? this.id,
+    userId: userId ?? this.userId,
+    aliasKey: aliasKey ?? this.aliasKey,
+    foodId: foodId ?? this.foodId,
+    portionUnitKey: portionUnitKey.present
+        ? portionUnitKey.value
+        : this.portionUnitKey,
+    confirmCount: confirmCount ?? this.confirmCount,
+    createdAt: createdAt ?? this.createdAt,
+    updatedAt: updatedAt ?? this.updatedAt,
+  );
+  VoiceFoodAliasRow copyWithCompanion(VoiceFoodAliasesCompanion data) {
+    return VoiceFoodAliasRow(
+      id: data.id.present ? data.id.value : this.id,
+      userId: data.userId.present ? data.userId.value : this.userId,
+      aliasKey: data.aliasKey.present ? data.aliasKey.value : this.aliasKey,
+      foodId: data.foodId.present ? data.foodId.value : this.foodId,
+      portionUnitKey: data.portionUnitKey.present
+          ? data.portionUnitKey.value
+          : this.portionUnitKey,
+      confirmCount: data.confirmCount.present
+          ? data.confirmCount.value
+          : this.confirmCount,
+      createdAt: data.createdAt.present ? data.createdAt.value : this.createdAt,
+      updatedAt: data.updatedAt.present ? data.updatedAt.value : this.updatedAt,
+    );
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VoiceFoodAliasRow(')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('aliasKey: $aliasKey, ')
+          ..write('foodId: $foodId, ')
+          ..write('portionUnitKey: $portionUnitKey, ')
+          ..write('confirmCount: $confirmCount, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt')
+          ..write(')'))
+        .toString();
+  }
+
+  @override
+  int get hashCode => Object.hash(
+    id,
+    userId,
+    aliasKey,
+    foodId,
+    portionUnitKey,
+    confirmCount,
+    createdAt,
+    updatedAt,
+  );
+  @override
+  bool operator ==(Object other) =>
+      identical(this, other) ||
+      (other is VoiceFoodAliasRow &&
+          other.id == this.id &&
+          other.userId == this.userId &&
+          other.aliasKey == this.aliasKey &&
+          other.foodId == this.foodId &&
+          other.portionUnitKey == this.portionUnitKey &&
+          other.confirmCount == this.confirmCount &&
+          other.createdAt == this.createdAt &&
+          other.updatedAt == this.updatedAt);
+}
+
+class VoiceFoodAliasesCompanion extends UpdateCompanion<VoiceFoodAliasRow> {
+  final Value<String> id;
+  final Value<String> userId;
+  final Value<String> aliasKey;
+  final Value<String> foodId;
+  final Value<String?> portionUnitKey;
+  final Value<int> confirmCount;
+  final Value<DateTime> createdAt;
+  final Value<DateTime> updatedAt;
+  final Value<int> rowid;
+  const VoiceFoodAliasesCompanion({
+    this.id = const Value.absent(),
+    this.userId = const Value.absent(),
+    this.aliasKey = const Value.absent(),
+    this.foodId = const Value.absent(),
+    this.portionUnitKey = const Value.absent(),
+    this.confirmCount = const Value.absent(),
+    this.createdAt = const Value.absent(),
+    this.updatedAt = const Value.absent(),
+    this.rowid = const Value.absent(),
+  });
+  VoiceFoodAliasesCompanion.insert({
+    required String id,
+    required String userId,
+    required String aliasKey,
+    required String foodId,
+    this.portionUnitKey = const Value.absent(),
+    this.confirmCount = const Value.absent(),
+    required DateTime createdAt,
+    required DateTime updatedAt,
+    this.rowid = const Value.absent(),
+  }) : id = Value(id),
+       userId = Value(userId),
+       aliasKey = Value(aliasKey),
+       foodId = Value(foodId),
+       createdAt = Value(createdAt),
+       updatedAt = Value(updatedAt);
+  static Insertable<VoiceFoodAliasRow> custom({
+    Expression<String>? id,
+    Expression<String>? userId,
+    Expression<String>? aliasKey,
+    Expression<String>? foodId,
+    Expression<String>? portionUnitKey,
+    Expression<int>? confirmCount,
+    Expression<DateTime>? createdAt,
+    Expression<DateTime>? updatedAt,
+    Expression<int>? rowid,
+  }) {
+    return RawValuesInsertable({
+      if (id != null) 'id': id,
+      if (userId != null) 'user_id': userId,
+      if (aliasKey != null) 'alias_key': aliasKey,
+      if (foodId != null) 'food_id': foodId,
+      if (portionUnitKey != null) 'portion_unit_key': portionUnitKey,
+      if (confirmCount != null) 'confirm_count': confirmCount,
+      if (createdAt != null) 'created_at': createdAt,
+      if (updatedAt != null) 'updated_at': updatedAt,
+      if (rowid != null) 'rowid': rowid,
+    });
+  }
+
+  VoiceFoodAliasesCompanion copyWith({
+    Value<String>? id,
+    Value<String>? userId,
+    Value<String>? aliasKey,
+    Value<String>? foodId,
+    Value<String?>? portionUnitKey,
+    Value<int>? confirmCount,
+    Value<DateTime>? createdAt,
+    Value<DateTime>? updatedAt,
+    Value<int>? rowid,
+  }) {
+    return VoiceFoodAliasesCompanion(
+      id: id ?? this.id,
+      userId: userId ?? this.userId,
+      aliasKey: aliasKey ?? this.aliasKey,
+      foodId: foodId ?? this.foodId,
+      portionUnitKey: portionUnitKey ?? this.portionUnitKey,
+      confirmCount: confirmCount ?? this.confirmCount,
+      createdAt: createdAt ?? this.createdAt,
+      updatedAt: updatedAt ?? this.updatedAt,
+      rowid: rowid ?? this.rowid,
+    );
+  }
+
+  @override
+  Map<String, Expression> toColumns(bool nullToAbsent) {
+    final map = <String, Expression>{};
+    if (id.present) {
+      map['id'] = Variable<String>(id.value);
+    }
+    if (userId.present) {
+      map['user_id'] = Variable<String>(userId.value);
+    }
+    if (aliasKey.present) {
+      map['alias_key'] = Variable<String>(aliasKey.value);
+    }
+    if (foodId.present) {
+      map['food_id'] = Variable<String>(foodId.value);
+    }
+    if (portionUnitKey.present) {
+      map['portion_unit_key'] = Variable<String>(portionUnitKey.value);
+    }
+    if (confirmCount.present) {
+      map['confirm_count'] = Variable<int>(confirmCount.value);
+    }
+    if (createdAt.present) {
+      map['created_at'] = Variable<DateTime>(createdAt.value);
+    }
+    if (updatedAt.present) {
+      map['updated_at'] = Variable<DateTime>(updatedAt.value);
+    }
+    if (rowid.present) {
+      map['rowid'] = Variable<int>(rowid.value);
+    }
+    return map;
+  }
+
+  @override
+  String toString() {
+    return (StringBuffer('VoiceFoodAliasesCompanion(')
+          ..write('id: $id, ')
+          ..write('userId: $userId, ')
+          ..write('aliasKey: $aliasKey, ')
+          ..write('foodId: $foodId, ')
+          ..write('portionUnitKey: $portionUnitKey, ')
+          ..write('confirmCount: $confirmCount, ')
+          ..write('createdAt: $createdAt, ')
+          ..write('updatedAt: $updatedAt, ')
+          ..write('rowid: $rowid')
+          ..write(')'))
+        .toString();
+  }
+}
+
 abstract class _$AppDatabase extends GeneratedDatabase {
   _$AppDatabase(QueryExecutor e) : super(e);
   $AppDatabaseManager get managers => $AppDatabaseManager(this);
@@ -9077,6 +9605,9 @@ abstract class _$AppDatabase extends GeneratedDatabase {
   late final $MealEntriesTable mealEntries = $MealEntriesTable(this);
   late final $FavoriteFoodsTable favoriteFoods = $FavoriteFoodsTable(this);
   late final $FavoriteMealsTable favoriteMeals = $FavoriteMealsTable(this);
+  late final $VoiceFoodAliasesTable voiceFoodAliases = $VoiceFoodAliasesTable(
+    this,
+  );
   @override
   Iterable<TableInfo<Table, Object?>> get allTables =>
       allSchemaEntities.whereType<TableInfo<Table, Object?>>();
@@ -9097,6 +9628,7 @@ abstract class _$AppDatabase extends GeneratedDatabase {
     mealEntries,
     favoriteFoods,
     favoriteMeals,
+    voiceFoodAliases,
   ];
   @override
   StreamQueryUpdateRules get streamUpdateRules => const StreamQueryUpdateRules([
@@ -13918,6 +14450,286 @@ typedef $$FavoriteMealsTableProcessedTableManager =
       FavoriteMealRow,
       PrefetchHooks Function()
     >;
+typedef $$VoiceFoodAliasesTableCreateCompanionBuilder =
+    VoiceFoodAliasesCompanion Function({
+      required String id,
+      required String userId,
+      required String aliasKey,
+      required String foodId,
+      Value<String?> portionUnitKey,
+      Value<int> confirmCount,
+      required DateTime createdAt,
+      required DateTime updatedAt,
+      Value<int> rowid,
+    });
+typedef $$VoiceFoodAliasesTableUpdateCompanionBuilder =
+    VoiceFoodAliasesCompanion Function({
+      Value<String> id,
+      Value<String> userId,
+      Value<String> aliasKey,
+      Value<String> foodId,
+      Value<String?> portionUnitKey,
+      Value<int> confirmCount,
+      Value<DateTime> createdAt,
+      Value<DateTime> updatedAt,
+      Value<int> rowid,
+    });
+
+class $$VoiceFoodAliasesTableFilterComposer
+    extends Composer<_$AppDatabase, $VoiceFoodAliasesTable> {
+  $$VoiceFoodAliasesTableFilterComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnFilters<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get aliasKey => $composableBuilder(
+    column: $table.aliasKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get foodId => $composableBuilder(
+    column: $table.foodId,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<String> get portionUnitKey => $composableBuilder(
+    column: $table.portionUnitKey,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<int> get confirmCount => $composableBuilder(
+    column: $table.confirmCount,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnFilters(column),
+  );
+
+  ColumnFilters<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnFilters(column),
+  );
+}
+
+class $$VoiceFoodAliasesTableOrderingComposer
+    extends Composer<_$AppDatabase, $VoiceFoodAliasesTable> {
+  $$VoiceFoodAliasesTableOrderingComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  ColumnOrderings<String> get id => $composableBuilder(
+    column: $table.id,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get userId => $composableBuilder(
+    column: $table.userId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get aliasKey => $composableBuilder(
+    column: $table.aliasKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get foodId => $composableBuilder(
+    column: $table.foodId,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<String> get portionUnitKey => $composableBuilder(
+    column: $table.portionUnitKey,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<int> get confirmCount => $composableBuilder(
+    column: $table.confirmCount,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get createdAt => $composableBuilder(
+    column: $table.createdAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+
+  ColumnOrderings<DateTime> get updatedAt => $composableBuilder(
+    column: $table.updatedAt,
+    builder: (column) => ColumnOrderings(column),
+  );
+}
+
+class $$VoiceFoodAliasesTableAnnotationComposer
+    extends Composer<_$AppDatabase, $VoiceFoodAliasesTable> {
+  $$VoiceFoodAliasesTableAnnotationComposer({
+    required super.$db,
+    required super.$table,
+    super.joinBuilder,
+    super.$addJoinBuilderToRootComposer,
+    super.$removeJoinBuilderFromRootComposer,
+  });
+  GeneratedColumn<String> get id =>
+      $composableBuilder(column: $table.id, builder: (column) => column);
+
+  GeneratedColumn<String> get userId =>
+      $composableBuilder(column: $table.userId, builder: (column) => column);
+
+  GeneratedColumn<String> get aliasKey =>
+      $composableBuilder(column: $table.aliasKey, builder: (column) => column);
+
+  GeneratedColumn<String> get foodId =>
+      $composableBuilder(column: $table.foodId, builder: (column) => column);
+
+  GeneratedColumn<String> get portionUnitKey => $composableBuilder(
+    column: $table.portionUnitKey,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<int> get confirmCount => $composableBuilder(
+    column: $table.confirmCount,
+    builder: (column) => column,
+  );
+
+  GeneratedColumn<DateTime> get createdAt =>
+      $composableBuilder(column: $table.createdAt, builder: (column) => column);
+
+  GeneratedColumn<DateTime> get updatedAt =>
+      $composableBuilder(column: $table.updatedAt, builder: (column) => column);
+}
+
+class $$VoiceFoodAliasesTableTableManager
+    extends
+        RootTableManager<
+          _$AppDatabase,
+          $VoiceFoodAliasesTable,
+          VoiceFoodAliasRow,
+          $$VoiceFoodAliasesTableFilterComposer,
+          $$VoiceFoodAliasesTableOrderingComposer,
+          $$VoiceFoodAliasesTableAnnotationComposer,
+          $$VoiceFoodAliasesTableCreateCompanionBuilder,
+          $$VoiceFoodAliasesTableUpdateCompanionBuilder,
+          (
+            VoiceFoodAliasRow,
+            BaseReferences<
+              _$AppDatabase,
+              $VoiceFoodAliasesTable,
+              VoiceFoodAliasRow
+            >,
+          ),
+          VoiceFoodAliasRow,
+          PrefetchHooks Function()
+        > {
+  $$VoiceFoodAliasesTableTableManager(
+    _$AppDatabase db,
+    $VoiceFoodAliasesTable table,
+  ) : super(
+        TableManagerState(
+          db: db,
+          table: table,
+          createFilteringComposer: () =>
+              $$VoiceFoodAliasesTableFilterComposer($db: db, $table: table),
+          createOrderingComposer: () =>
+              $$VoiceFoodAliasesTableOrderingComposer($db: db, $table: table),
+          createComputedFieldComposer: () =>
+              $$VoiceFoodAliasesTableAnnotationComposer($db: db, $table: table),
+          updateCompanionCallback:
+              ({
+                Value<String> id = const Value.absent(),
+                Value<String> userId = const Value.absent(),
+                Value<String> aliasKey = const Value.absent(),
+                Value<String> foodId = const Value.absent(),
+                Value<String?> portionUnitKey = const Value.absent(),
+                Value<int> confirmCount = const Value.absent(),
+                Value<DateTime> createdAt = const Value.absent(),
+                Value<DateTime> updatedAt = const Value.absent(),
+                Value<int> rowid = const Value.absent(),
+              }) => VoiceFoodAliasesCompanion(
+                id: id,
+                userId: userId,
+                aliasKey: aliasKey,
+                foodId: foodId,
+                portionUnitKey: portionUnitKey,
+                confirmCount: confirmCount,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          createCompanionCallback:
+              ({
+                required String id,
+                required String userId,
+                required String aliasKey,
+                required String foodId,
+                Value<String?> portionUnitKey = const Value.absent(),
+                Value<int> confirmCount = const Value.absent(),
+                required DateTime createdAt,
+                required DateTime updatedAt,
+                Value<int> rowid = const Value.absent(),
+              }) => VoiceFoodAliasesCompanion.insert(
+                id: id,
+                userId: userId,
+                aliasKey: aliasKey,
+                foodId: foodId,
+                portionUnitKey: portionUnitKey,
+                confirmCount: confirmCount,
+                createdAt: createdAt,
+                updatedAt: updatedAt,
+                rowid: rowid,
+              ),
+          withReferenceMapper: (p0) => p0
+              .map(
+                (e) => (
+                  e.readTable<$VoiceFoodAliasesTable, VoiceFoodAliasRow>(table),
+                  BaseReferences<
+                    _$AppDatabase,
+                    $VoiceFoodAliasesTable,
+                    VoiceFoodAliasRow
+                  >(db, table, e),
+                ),
+              )
+              .toList(),
+          prefetchHooksCallback: null,
+        ),
+      );
+}
+
+typedef $$VoiceFoodAliasesTableProcessedTableManager =
+    ProcessedTableManager<
+      _$AppDatabase,
+      $VoiceFoodAliasesTable,
+      VoiceFoodAliasRow,
+      $$VoiceFoodAliasesTableFilterComposer,
+      $$VoiceFoodAliasesTableOrderingComposer,
+      $$VoiceFoodAliasesTableAnnotationComposer,
+      $$VoiceFoodAliasesTableCreateCompanionBuilder,
+      $$VoiceFoodAliasesTableUpdateCompanionBuilder,
+      (
+        VoiceFoodAliasRow,
+        BaseReferences<
+          _$AppDatabase,
+          $VoiceFoodAliasesTable,
+          VoiceFoodAliasRow
+        >,
+      ),
+      VoiceFoodAliasRow,
+      PrefetchHooks Function()
+    >;
 
 class $AppDatabaseManager {
   final _$AppDatabase _db;
@@ -13955,4 +14767,6 @@ class $AppDatabaseManager {
       $$FavoriteFoodsTableTableManager(_db, _db.favoriteFoods);
   $$FavoriteMealsTableTableManager get favoriteMeals =>
       $$FavoriteMealsTableTableManager(_db, _db.favoriteMeals);
+  $$VoiceFoodAliasesTableTableManager get voiceFoodAliases =>
+      $$VoiceFoodAliasesTableTableManager(_db, _db.voiceFoodAliases);
 }

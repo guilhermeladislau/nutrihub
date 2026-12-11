@@ -6,6 +6,7 @@ import 'package:nutrihub/core/database/connection/database_connection.dart';
 import 'package:nutrihub/core/database/tables/food_catalog_tables.dart';
 import 'package:nutrihub/core/database/tables/foundation_tables.dart';
 import 'package:nutrihub/core/database/tables/meal_diary_tables.dart';
+import 'package:nutrihub/core/database/tables/voice_logging_tables.dart';
 import 'package:nutrihub/core/ids/id_generator.dart';
 
 part 'app_database.g.dart';
@@ -47,6 +48,7 @@ final class OutboxSummary {
     MealEntries,
     FavoriteFoods,
     FavoriteMeals,
+    VoiceFoodAliases,
   ],
 )
 class AppDatabase extends _$AppDatabase {
@@ -67,7 +69,7 @@ class AppDatabase extends _$AppDatabase {
   IdGenerator get idGenerator => _idGenerator;
 
   @override
-  int get schemaVersion => 4;
+  int get schemaVersion => 5;
 
   @override
   MigrationStrategy get migration {
@@ -101,6 +103,10 @@ class AppDatabase extends _$AppDatabase {
           await m.createTable(favoriteFoods);
           await m.createTable(favoriteMeals);
           await _createMealDiaryIndexes();
+        }
+        if (from < 5) {
+          // Modulo 4: memoria pessoal do registro por voz.
+          await m.createTable(voiceFoodAliases);
         }
       },
       beforeOpen: (OpeningDetails details) async {
@@ -485,6 +491,8 @@ class AppDatabase extends _$AppDatabase {
   /// Apaga integralmente todos os dados do usuario em transacao atomica (LGPD).
   Future<void> purgeAllUserData(String userId) {
     return transaction(() async {
+      await (delete(voiceFoodAliases)..where((t) => t.userId.equals(userId)))
+          .go();
       await (delete(mealEntries)..where((t) => t.userId.equals(userId))).go();
       await (delete(mealSlots)..where((t) => t.userId.equals(userId))).go();
       await (delete(favoriteFoods)..where((t) => t.userId.equals(userId))).go();

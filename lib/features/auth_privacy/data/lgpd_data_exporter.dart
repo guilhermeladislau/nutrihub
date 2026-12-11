@@ -106,11 +106,16 @@ final class LgpdDataExporter {
     final favoriteMeals = await (_db.select(_db.favoriteMeals)
           ..where((t) => t.userId.equals(userId)))
         .get();
+    final voiceAliases = await (_db.select(_db.voiceFoodAliases)
+          ..where((t) => t.userId.equals(userId))
+          ..orderBy([(t) => OrderingTerm.asc(t.aliasKey)]))
+        .get();
     final diary = _DiaryExport(
       slots: mealSlots,
       entries: mealEntries,
       favoriteFoods: favoriteFoods,
       favoriteMeals: favoriteMeals,
+      voiceAliases: voiceAliases,
     );
 
     final exportedAt = DateTime.now().toUtc();
@@ -194,7 +199,7 @@ final class LgpdDataExporter {
     required List<SyncOutboxEntry> outbox,
   }) {
     final payload = <String, Object?>{
-      'schema_version': '1.3.0',
+      'schema_version': '1.4.0',
       'exported_at': exportedAt.toIso8601String(),
       'user': {
         'id': user.id,
@@ -226,6 +231,17 @@ final class LgpdDataExporter {
             'items': _tryDecodeJson(row.itemsJson),
             'default_slot_key': row.defaultSlotKey,
             'created_at': row.createdAt.toIso8601String(),
+            'updated_at': row.updatedAt.toIso8601String(),
+          },
+      ],
+      'voice_food_aliases': [
+        for (final row in diary.voiceAliases)
+          {
+            'id': row.id,
+            'alias_key': row.aliasKey,
+            'food_id': row.foodId,
+            'portion_unit_key': row.portionUnitKey,
+            'confirm_count': row.confirmCount,
             'updated_at': row.updatedAt.toIso8601String(),
           },
       ],
@@ -381,6 +397,22 @@ final class LgpdDataExporter {
           row.createdAt.toIso8601String(),
           row.name,
           row.itemsJson,
+        ]),
+      );
+    }
+
+    for (final row in diary.voiceAliases) {
+      buffer.writeln(
+        _csvRow([
+          'voice_food_alias',
+          row.id,
+          row.updatedAt.toIso8601String(),
+          row.aliasKey,
+          jsonEncode({
+            'food_id': row.foodId,
+            'portion_unit_key': row.portionUnitKey,
+            'confirm_count': row.confirmCount,
+          }),
         ]),
       );
     }
@@ -545,25 +577,29 @@ final class LgpdDataExporter {
   }
 }
 
-/// Dados do diario alimentar incluidos na exportacao (Modulo 3).
+/// Dados do diario alimentar (Modulo 3) e da memoria de voz (Modulo 4)
+/// incluidos na exportacao.
 final class _DiaryExport {
   const _DiaryExport({
     required this.slots,
     required this.entries,
     required this.favoriteFoods,
     required this.favoriteMeals,
+    required this.voiceAliases,
   });
 
   final List<MealSlotRow> slots;
   final List<MealEntryRow> entries;
   final List<FavoriteFoodRow> favoriteFoods;
   final List<FavoriteMealRow> favoriteMeals;
+  final List<VoiceFoodAliasRow> voiceAliases;
 
   int get recordCount =>
       slots.length +
       entries.length +
       favoriteFoods.length +
-      favoriteMeals.length;
+      favoriteMeals.length +
+      voiceAliases.length;
 }
 
 final lgpdDataExporterProvider = Provider<LgpdDataExporter>((ref) {
